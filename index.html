@@ -2,9 +2,10 @@
 <html lang="cs">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Kalkulátor Nabídky - Finální Verze</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kalkulátor Nabídky - Optimalizovaná verze</title>
 
+    <!-- Styly a skripty -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -14,76 +15,264 @@
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
         :root {
-            --primary-color:#34a853;
-            --secondary-color:#4285F4;
-            --background-color:#f1f3f4;
-            --text-color:#3c4043;
-            --card-bg-color:#ffffff;
-            --border-color:#dadce0;
-            --star-color:#fbbc04;
-            --danger-color:#d93025;
-            
+            --primary-color: #34a853;
+            --secondary-color: #4285F4;
+            --background-color: #f1f3f4;
+            --text-color: #3c4043;
+            --card-bg-color: #ffffff;
+            --border-color: #dadce0;
+            --star-color: #fbbc04;
+            --danger-color: #d93025;
             --color-mini: #f9bc15;
             --color-basic: #4285f4;
             --color-professional: #34a853;
             --color-premium: #ee4036;
         }
 
-        * { box-sizing: border-box; }
-        body { font-family: 'Poppins', sans-serif; background: var(--background-color); color: var(--text-color); margin: 0; padding: 20px; }
-        .app-container { max-width: 1100px; margin: 0 auto; display: grid; gap: 25px; }
-        h1, h2, h3, h4, h5 { color: #202124; font-weight: 600; }
-        h1 { text-align: center; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; margin-top: 0; }
-        .card { background: var(--card-bg-color); border-radius: 8px; box-shadow: 0 1px 2px rgba(60,64,67,.3), 0 2px 6px 2px rgba(60,64,67,.15); padding: 25px; }
-        .hidden { display: none !important; }
-        .btn { background: var(--primary-color); color: #fff; padding: 10px 20px; border: none; border-radius: 5px; font-size: 16px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
-        .btn:hover { background: #2f9446; }
-        .btn:disabled { background: #aaa; cursor: not-allowed; }
-        .step-footer { display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-top:20px; flex-wrap:wrap; }
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            gap: 25px;
+        }
+
+        h1, h2, h3, h4, h5 {
+            color: #202124;
+            font-weight: 600;
+        }
+
+        h1 {
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-top: 0;
+        }
+
+        .card {
+            background: var(--card-bg-color);
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(60, 64, 67, .3), 0 2px 6px 2px rgba(60, 64, 67, .15);
+            padding: 25px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: #2f9446;
+        }
+
+        .btn:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .step-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
 
         /* --- STYLY PRO CENOVOU NABÍDKU --- */
-        .offer-category { margin-bottom: 45px; }
-        .offer-category:last-child { margin-bottom: 0; }
-        h3.section-title { font-size: 1.5em; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 20px;}
-        h3.section-title i { margin-right: 12px; color: var(--primary-color); }
-        h4.offer-subtitle {
-            font-size: 1.4em; color: #202124; border-bottom: 2px solid var(--primary-color);
-            padding-bottom: 8px; margin-bottom: 20px; font-weight: 600;
+        .offer-category {
+            margin-bottom: 45px;
         }
-        
-        .comparison-table-wrapper { overflow-x: auto; padding-bottom: 10px; }
-        .comparison-table { display: grid; grid-template-columns: minmax(200px, 1.5fr) repeat(4, minmax(140px, 1fr)); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; min-width: 750px; }
-        .comparison-table > div { padding: 12px 15px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.9em; border-bottom: 1px solid var(--border-color); }
-        .table-header { background-color: #f8f9fa; font-weight: 700; font-size: 1.1em !important; color: #fff; flex-direction: column; line-height: 1.2; }
-        .table-header.header-mini { background-color: var(--color-mini); } .table-header.header-basic { background-color: var(--color-basic); } .table-header.header-professional { background-color: var(--color-professional); } .table-header.header-premium { background-color: var(--color-premium); }
-        .table-header-placeholder { background-color: #f8f9fa; }
-        .service-name, .table-row-label { justify-content: flex-start; text-align: left; font-weight: 600; background-color: #f8f9fa; color: #202124; }
-        .service-sub-name { justify-content: flex-start; text-align: left; padding-left: 30px !important; font-weight: 400; }
-        
-        .icon-check { color: var(--primary-color); font-weight: bold; font-size: 1.4em; }
-        .icon-times { color: #aaa; font-weight: bold; font-size: 1.4em; }
 
-        .table-price { 
-            font-weight: 700; 
-            font-size: 1.2em !important; 
-            color: var(--text-color); 
+        .offer-category:last-child {
+            margin-bottom: 0;
+        }
+
+        h3.section-title {
+            font-size: 1.5em;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        h3.section-title i {
+            margin-right: 12px;
+            color: var(--primary-color);
+        }
+
+        h4.offer-subtitle {
+            font-size: 1.4em;
+            color: #202124;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .comparison-table-wrapper {
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .comparison-table {
+            display: grid;
+            grid-template-columns: minmax(200px, 1.5fr) repeat(4, minmax(140px, 1fr));
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 750px;
+        }
+
+        .comparison-table > div {
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.9em;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table-header {
+            background-color: #f8f9fa;
+            font-weight: 700;
+            font-size: 1.1em !important;
+            color: #fff;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .table-header.header-mini {
+            background-color: var(--color-mini);
+        }
+
+        .table-header.header-basic {
+            background-color: var(--color-basic);
+        }
+
+        .table-header.header-professional {
+            background-color: var(--color-professional);
+        }
+
+        .table-header.header-premium {
+            background-color: var(--color-premium);
+        }
+
+        .table-header-placeholder {
+            background-color: #f8f9fa;
+        }
+
+        .service-name,
+        .table-row-label {
+            justify-content: flex-start;
+            text-align: left;
+            font-weight: 600;
+            background-color: #f8f9fa;
+            color: #202124;
+        }
+
+        .service-sub-name {
+            justify-content: flex-start;
+            text-align: left;
+            padding-left: 30px !important;
+            font-weight: 400;
+        }
+
+        .icon-check {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.4em;
+        }
+
+        .icon-times {
+            color: #aaa;
+            font-weight: bold;
+            font-size: 1.4em;
+        }
+
+        .table-price {
+            font-weight: 700;
+            font-size: 1.2em !important;
+            color: var(--text-color);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
         }
-        .table-footer { font-weight: 600; background-color: #f1f3f4; }
-        .table-select { cursor: pointer; font-weight: 600; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center;}
-        .table-select input { width: 1.3em; height: 1.3em; flex-shrink: 0; cursor: pointer;}
-        .comparison-table > div:nth-last-child(-n+5) { border-bottom: none; }
-        .package-savings { font-size: 0.8em; color: var(--primary-color); font-weight: 600; display: block; margin-top: 5px; }
-        .savings-amount { color: var(--primary-color); }
+
+        .table-footer {
+            font-weight: 600;
+            background-color: #f1f3f4;
+        }
+
+        .table-select {
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .table-select input {
+            width: 1.3em;
+            height: 1.3em;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .comparison-table > div:nth-last-child(-n+5) {
+            border-bottom: none;
+        }
+
+        .package-savings {
+            font-size: 0.8em;
+            color: var(--primary-color);
+            font-weight: 600;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .savings-amount {
+            color: var(--primary-color);
+        }
+
         .payment-select-container {
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 8px 0;
         }
+
         .payment-select {
             padding: 8px;
             border-radius: 5px;
@@ -95,18 +284,60 @@
             outline: none;
             transition: all 0.2s ease-in-out;
         }
+
         .payment-select:hover {
             border-color: var(--primary-color);
         }
 
-        .flexible-services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
-        .service-item { display: flex; align-items: center; gap: 12px; background: #fff; padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 0.95em; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s; }
-        .service-item:hover { border-color: var(--primary-color); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .service-item input[type="checkbox"] { width: 1.3em; height: 1.3em; flex-shrink: 0; cursor: pointer; }
-        .service-item .price-note { margin-left: auto; font-weight: 600; color: var(--text-color); white-space: nowrap; background: #e9ecef; padding: 3px 8px; border-radius: 4px; font-size: 0.9em; }
-        
-        .table-row-odd { background-color: #f8f9fa; }
-        .table-row-even { background-color: #f1f3f4; }
+        .flexible-services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .service-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fff;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        }
+
+        .service-item:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .service-item input[type="checkbox"] {
+            width: 1.3em;
+            height: 1.3em;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .service-item .price-note {
+            margin-left: auto;
+            font-weight: 600;
+            color: var(--text-color);
+            white-space: nowrap;
+            background: #e9ecef;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .table-row-odd {
+            background-color: #f8f9fa;
+        }
+
+        .table-row-even {
+            background-color: #f1f3f4;
+        }
 
         /* --- STYLY PRO REKAPITULACI --- */
         #summary-section {
@@ -114,6 +345,7 @@
             padding-top: 25px;
             border-top: 2px solid var(--border-color);
         }
+
         .summary-item {
             display: grid;
             grid-template-columns: 30px 1fr 140px 140px 120px;
@@ -122,7 +354,11 @@
             padding: 12px 0;
             border-bottom: 1px solid #eee;
         }
-        .summary-item:last-child { border-bottom: none; }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
         .remove-summary-item {
             background: none;
             border: none;
@@ -134,9 +370,15 @@
             line-height: 1;
             transition: color 0.2s;
         }
-        .remove-summary-item:hover { color: var(--danger-color); }
 
-        .summary-item-name { font-weight: 500; }
+        .remove-summary-item:hover {
+            color: var(--danger-color);
+        }
+
+        .summary-item-name {
+            font-weight: 500;
+        }
+
         .summary-item-name .discount-info {
             font-size: 0.8em;
             font-weight: 600;
@@ -144,9 +386,26 @@
             display: block;
             margin-top: 4px;
         }
-        .summary-item-controls { display: flex; align-items: center; gap: 8px; justify-self: end; }
-        .summary-item-controls label { font-size: 0.9em; }
-        .summary-item-controls input { width: 60px; padding: 5px; border: 1px solid var(--border-color); border-radius: 4px; text-align: center;}
+
+        .summary-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-self: end;
+        }
+
+        .summary-item-controls label {
+            font-size: 0.9em;
+        }
+
+        .summary-item-controls input {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            text-align: center;
+        }
+
         .summary-item-payment-type {
             font-size: 0.8em;
             font-weight: 600;
@@ -157,19 +416,51 @@
             margin-right: 8px;
             white-space: nowrap;
         }
-        .summary-item-price { font-size: 0.9em; text-align: right; color: #5f6368; }
-        .summary-item-price .price-original { text-decoration: line-through; }
-        .summary-item-price .price-discounted { font-weight: 600; color: var(--text-color); display: block; font-size: 1.1em; }
+
+        .summary-item-price {
+            font-size: 0.9em;
+            text-align: right;
+            color: #5f6368;
+        }
+
+        .summary-item-price .price-original {
+            text-decoration: line-through;
+        }
+
+        .summary-item-price .price-discounted {
+            font-weight: 600;
+            color: var(--text-color);
+            display: block;
+            font-size: 1.1em;
+        }
+
         .summary-final-totals {
             margin-top: 20px;
             padding-top: 20px;
             border-top: 2px solid var(--primary-color);
             font-size: 1.1em;
         }
-        .summary-final-totals div { margin-bottom: 8px; }
-        #final-total-price { font-size: 1.5em; font-weight: 700; color: var(--primary-color); }
-        #total-discount-amount { font-weight: 600; color: var(--danger-color); }
-        #total-savings-amount { font-weight: 600; color: var(--primary-color); }
+
+        .summary-final-totals div {
+            margin-bottom: 8px;
+        }
+
+        #final-total-price {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        #total-discount-amount {
+            font-weight: 600;
+            color: var(--danger-color);
+        }
+
+        #total-savings-amount {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
         .summary-total-item {
             display: grid;
             grid-template-columns: 1fr auto;
@@ -178,43 +469,53 @@
             font-size: 1em;
             margin-bottom: 10px;
         }
+
         .summary-total-item strong {
             font-size: 1.2em;
         }
+
         .summary-sub-total-item {
             padding-left: 20px;
             font-size: 0.9em;
             color: #5f6368;
         }
+
         .total-label {
-          text-align: right;
+            text-align: right;
         }
+
         .total-value {
-          text-align: left;
+            text-align: left;
         }
+
         .summary-final-totals-grid {
             display: grid;
             grid-template-columns: 1fr auto;
             gap: 10px 15px;
             font-size: 1.1em;
         }
+
         .summary-final-totals-grid .label {
             text-align: left;
         }
+
         .summary-final-totals-grid .value {
             text-align: right;
         }
+
         .summary-final-totals-grid .total-price {
             font-size: 1.5em;
             font-weight: 700;
             color: var(--primary-color);
         }
+
         .summary-final-totals-grid .vat-note {
             font-weight: 400;
             font-size: 0.8em;
             color: #5f6368;
             margin-left: 8px;
         }
+
         .summary-final-totals-grid hr {
             grid-column: 1 / -1;
             border: 0;
@@ -235,19 +536,28 @@
             align-items: center;
             z-index: 1000;
         }
+
         .modal-content {
             background: var(--card-bg-color);
             padding: 30px;
             border-radius: 8px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
             width: 90%;
             max-width: 500px;
             animation: fadeIn 0.3s ease-out;
         }
+
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
+
         .modal-header {
             display: flex;
             justify-content: space-between;
@@ -256,10 +566,12 @@
             padding-bottom: 15px;
             margin-bottom: 20px;
         }
+
         .modal-header h3 {
             margin: 0;
             font-size: 1.5em;
         }
+
         .close-modal-btn {
             background: none;
             border: none;
@@ -268,17 +580,21 @@
             color: #aaa;
             line-height: 1;
         }
+
         .close-modal-btn:hover {
             color: var(--danger-color);
         }
+
         .modal-body .form-group {
             margin-bottom: 15px;
         }
+
         .modal-body label {
             display: block;
             margin-bottom: 5px;
             font-weight: 500;
         }
+
         .modal-body input {
             width: 100%;
             padding: 10px;
@@ -286,6 +602,14 @@
             border-radius: 5px;
             font-size: 1em;
         }
+        
+        /* Styl pro checkbox generování */
+        #generate-only-quote {
+            width: 20px !important;
+            height: 20px !important;
+            margin: 0 !important;
+        }
+
         .modal-footer {
             margin-top: 25px;
             display: flex;
@@ -293,25 +617,290 @@
             gap: 10px;
             justify-content: flex-end;
         }
+
+        /* --- STYLY PRO MŘÍŽKU 4 PILÍŘŮ --- */
+        .pillars-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .pillar-item p {
+            font-size: 12px;
+            line-height: 1.45;
+            color: #555;
+            margin: 0;
+            padding: 0;
+        }
+        .pillar-item p strong {
+            color: #34a853;
+            font-weight: 600;
+        }
+        .pillar-item p strong.title {
+            color: #202124;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 3px;
+            font-size: 1.1em;
+        }
+
+        /* --- STYLY PRO MINIMALISTICKOU "HADÍ" MŘÍŽKU --- */
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+            margin-top: 15px;
+        }
+        .timeline-event {
+            padding: 5px;
+            border: 1px solid #f0f0f0;
+            border-radius: 4px;
+            background: #fdfdfd;
+        }
+        .timeline-content .year {
+            font-size: 0.9em;
+            font-weight: 700;
+            color: #202124;
+            border-bottom: 1px solid #34a853;
+            padding-bottom: 2px;
+            margin-bottom: 4px;
+        }
+        .timeline-content strong {
+            color: #34a853;
+            font-weight: 600;
+        }
+        .timeline-content ul {
+            margin-top: 4px;
+            padding-left: 10px;
+            list-style-type: disc;
+        }
+
+        .timeline-content li {
+            font-size: 9px;
+            line-height: 1.3;
+            color: #555;
+            border-bottom: none;
+            padding-bottom: 1px;
+            margin-bottom: 1px;
+            list-style-type: disc;
+        }
+
+        /* --- NOVÉ STYLY PRO STRÁNKU 2 (STATISTIKY) --- */
+        .stats-main-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #202124;
+            margin-top: 30px;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+        .stats-main-subtitle {
+            font-size: 13px;
+            font-weight: 400;
+            color: #555;
+            margin-top: 0;
+            margin-bottom: 25px;
+            text-align: left;
+            line-height: 1.5;
+        }
+        .stats-section {
+            margin-bottom: 15px; /* ZMENŠENO */
+            --stat-color: #34a853;
+        }
+        .stats-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #202124;
+            border-bottom: 2px solid var(--stat-color);
+            padding-bottom: 6px;
+            margin-top: 0;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        .stats-section h3 img {
+            height: 20px; /* ZMENŠENO */
+            width: auto;
+            margin-left: 10px; /* ZMENŠENO */
+        }
+        .stats-grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px; /* ZMENŠENO */
+        }
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px; /* ZMENŠENO */
+            background: #fdfdfd;
+            padding: 8px; /* ZMENŠENO */
+            border: 1px solid #f0f0f0;
+            border-radius: 5px;
+            min-height: 70px; /* ZMENŠENO */
+        }
+        .stat-circle-container {
+            position: relative;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        /* OPRAVENÝ KRUHOVÝ GRAF: Použití vícenásobného pozadí pro lepší kompatibilitu s html2canvas */
+        .stat-circle {
+            width: 60px; /* ZMENŠENO */
+            height: 60px; /* ZMENŠENO */
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            /* NOVÁ IMPLEMENTACE: Využívá kombinaci radial-gradient (střed) a conic-gradient (prstenec) */
+            background: radial-gradient(circle at center, #ffffff 75%, transparent 75%),
+                        conic-gradient(var(--stat-color) calc(var(--percent) * 1%), #f0f0f0 0);
+        }
+        .stat-circle::before {
+            /* Původní pseudo-element je nyní deaktivován */
+            display: none;
+            content: none;
+        }
+        .stat-circle-percent {
+            position: absolute;
+            font-size: 16px; /* ZMENŠENO */
+            font-weight: 700;
+            color: #202124;
+            z-index: 2; /* Zajišťuje, že procenta jsou viditelná */
+        }
+        .stat-content h4 {
+            margin: 0 0 3px 0; /* ZMENŠENO */
+            font-size: 13px; /* ZMENŠENO */
+            color: var(--stat-color);
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        .stat-content p {
+            font-size: 11px; /* ZMENŠENO */
+            line-height: 1.3; /* ZMENŠENO */
+            color: #555;
+            margin: 0;
+        }
+        .stat-content strong {
+            color: #202124;
+            font-weight: 600;
+        }
+
+        /* --- STYLY PRO STRÁNKU 4 (ROZSAH SLUŽEB) --- */
+        .scope-item {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .scope-item:last-child {
+            border-bottom: none;
+        }
+        .scope-item h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #34a853;
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+        .scope-item p {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #555;
+            margin: 0;
+        }
+        .scope-item .scope-details {
+            font-size: 11px;
+            font-weight: 600;
+            color: #777;
+            background: #f8f9fa;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        /* --- STYLY PRO STRÁNKU 5 (KONTAKTY) --- */
+        .stats-summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px 20px;
+            margin-top: 15px;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #f0f0f0;
+        }
+        .stat-summary-item {
+            text-align: left;
+        }
+        .stat-summary-item .number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #34a853;
+            line-height: 1.1;
+            margin: 0;
+        }
+        .stat-summary-item .label {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.3;
+            margin: 0;
+        }
+        .client-logos-container {
+            padding: 0;
+            background: #fff;
+            border: none;
+            text-align: center;
+        }
+
+        /* Styl pro kontejner PDF stránky */
+        .pdf-page-container {
+            position: relative; /* Nutné pro absolutní pozicování patičky */
+            font-family: sans-serif;
+            color: #3c4043;
+            max-width: 800px; /* Vnitřní obsah stránky */
+            margin: 0 auto;
+            padding: 40px 40px 70px 40px; /* Zvětšený spodní padding pro patičku (bylo 60) */
+            min-height: 1123px; /* Výška A4 */
+            display: flex;
+            flex-direction: column;
+            background-color: #fff; /* Přidáno pozadí pro jistotu */
+        }
+
+        /* Styl pro patičku PDF */
+        .pdf-footer {
+            position: absolute;
+            bottom: 40px; /* Vzdálenost od spodního okraje */
+            left: 40px; /* Vzdálenost od levého okraje (stejná jako padding) */
+            right: 40px; /* Vzdálenost od pravého okraje (stejná jako padding) */
+            padding-top: 10px; /* Malý odstup nad linkou */
+            border-top: 2px solid #34a853; /* Zelená linka */
+            text-align: center;
+            font-size: 12px;
+            color: #777;
+            margin-top: auto; /* Posune patičku dolů, pokud je obsah krátký */
+        }
+
     </style>
 </head>
 <body>
-
     <div class="app-container">
-        
+        <!-- Sekce s výběrem služeb -->
         <section id="offer-section" class="card">
             <div id="offer-content">
                 <h3 class="section-title"><i class="fas fa-file-invoice-dollar"></i> Cenová nabídka</h3>
-
+                <!-- Zvýhodněné balíčky -->
                 <div class="offer-category">
                     <h4 class="offer-subtitle">Zvýhodněné balíčky</h4>
                     <div class="comparison-table-wrapper">
                         <div class="comparison-table">
+                            <!-- Hlavičky tabulky -->
                             <div class="table-header-placeholder"></div>
                             <div class="table-header header-mini">MINI</div>
                             <div class="table-header header-basic">BASIC</div>
                             <div class="table-header header-professional">PROFESSIONAL</div>
                             <div class="table-header header-premium">INDIVIDUAL</div>
+                            <!-- Řádky služeb -->
                             <div class="service-name">Optimalizace profilu</div>
                             <div class="table-cell"><span class="icon-check">✓</span></div>
                             <div class="table-cell"><span class="icon-check">✓</span></div>
@@ -362,6 +951,7 @@
                             <div class="table-cell">2x do 30 sec</div>
                             <div class="table-cell">6x do 30 sec</div>
                             <div class="table-cell">Individuální</div>
+                            <!-- Patička tabulky - Ceny, Úspory, Výběr -->
                             <div class="table-footer service-name">CENA</div>
                             <div class="table-footer table-price" data-price-yearly="19900">19 900 Kč</div>
                             <div class="table-footer table-price" data-price-yearly="29900">29 900 Kč</div>
@@ -392,10 +982,10 @@
                         </div>
                     </div>
                 </div>
-
+                <!-- Jednotlivé služby -->
                 <div class="offer-category">
                     <h4 class="offer-subtitle">Jednotlivé služby</h4>
-                    
+                    <!-- Google Moje Firma - Optimalizace -->
                     <h5>Google Moje Firma</h5>
                     <div class="flexible-services-grid" style="margin-bottom: 40px;">
                         <label class="service-item"><input type="checkbox" id="gmf_optimize_one" data-price="4990" data-name="Optimalizace bez roční správy"> Optimalizace bez roční správy <span class="price-note">4 990 Kč</span></label>
@@ -403,6 +993,7 @@
                         <label class="service-item"><input type="checkbox" id="gmf_update" data-price="1990" data-name="Úprava firemního profilu"> Úprava firemního profilu <span class="price-note">1 990 Kč</span></label>
                     </div>
 
+                    <!-- Správa Google Moje Firma -->
                     <h5>Správa Google Moje Firma</h5>
                     <div class="comparison-table-wrapper" style="margin-bottom: 40px;">
                         <div class="comparison-table">
@@ -450,74 +1041,74 @@
                             <div class="table-footer"><label class="table-select"><input type="checkbox" name="management_package" id="gmf_manage_premium" data-price="0" data-price-monthly="0" data-price-yearly="0" data-name="Správa profilu PREMIUM"> Vybrat</label></div>
                         </div>
                     </div>
-
+                    <!-- Google Street View -->
                     <h5>Google Street View</h5>
                     <div class="comparison-table-wrapper" style="margin-bottom: 40px;">
                         <div class="comparison-table">
-                                <div class="table-header-placeholder"></div>
-                                <div class="table-header header-mini">MINI</div>
-                                <div class="table-header header-basic">BASIC</div>
-                                <div class="table-header header-professional">PROFESSIONAL</div>
-                                <div class="table-header header-premium">PREMIUM</div>
-                                <div class="service-sub-name">Počet kroků</div>
-                                <div class="table-cell">2 - 10</div>
-                                <div class="table-cell">11 - 30</div>
-                                <div class="table-cell">31 - 60</div>
-                                <div class="table-cell">individuální</div>
-                                <div class="service-sub-name">Klasické foto</div>
-                                <div class="table-cell">3 ks</div>
-                                <div class="table-cell">10 ks</div>
-                                <div class="table-cell">20 ks</div>
-                                <div class="table-cell">individuální</div>
-                                <div class="table-footer service-name table-row-label table-row-even">CENA</div>
-                                <div class="table-footer table-price table-row-even" data-price="9900">9 900 Kč</div>
-                                <div class="table-footer table-price table-row-even" data-price="14900">14 900 Kč</div>
-                                <div class="table-footer table-price table-row-even" data-price="19900">19 900 Kč</div>
-                                <div class="table-footer table-price table-row-even">individuální</div>
-                                <div class="table-footer service-name"></div>
-                                <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsv_package" id="gsv_table_mini" data-price="9900" data-name="GSV - MINI"> Vybrat</label></div>
-                                <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsv_package" id="gsv_table_basic" data-price="14900" data-name="GSV - BASIC"> Vybrat</label></div>
-                                <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsv_package" id="gsv_table_pro" data-price="19900" data-name="GSV - PROFESSIONAL"> Vybrat</label></div>
-                                <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsv_package" id="gsv_table-premium" data-price="0" data-name="GSV - PREMIUM"> Vybrat</label></div>
+                            <div class="table-header-placeholder"></div>
+                            <div class="table-header header-mini">MINI</div>
+                            <div class="table-header header-basic">BASIC</div>
+                            <div class="table-header header-professional">PROFESSIONAL</div>
+                            <div class="table-header header-premium">PREMIUM</div>
+                            <div class="service-sub-name">Počet kroků</div>
+                            <div class="table-cell">2 - 10</div>
+                            <div class="table-cell">11 - 30</div>
+                            <div class="table-cell">31 - 60</div>
+                            <div class="table-cell">individuální</div>
+                            <div class="service-sub-name">Klasické foto</div>
+                            <div class="table-cell">3 ks</div>
+                            <div class="table-cell">10 ks</div>
+                            <div class="table-cell">20 ks</div>
+                            <div class="table-cell">individuální</div>
+                            <div class="table-footer service-name table-row-label table-row-even">CENA</div>
+                            <div class="table-footer table-price table-row-even" data-price="9900">9 900 Kč</div>
+                            <div class="table-footer table-price table-row-even" data-price="14900">14 900 Kč</div>
+                            <div class="table-footer table-price table-row-even" data-price="19900">19 900 Kč</div>
+                            <div class="table-footer table-price table-row-even">individuální</div>
+                            <div class="table-footer service-name"></div>
+                            <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsv_package" id="gsv_table_mini" data-price="9900" data-name="GSV - MINI"> Vybrat</label></div>
+                            <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsv_package" id="gsv_table_basic" data-price="14900" data-name="GSV - BASIC"> Vybrat</label></div>
+                            <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsv_package" id="gsv_table_pro" data-price="19900" data-name="GSV - PROFESSIONAL"> Vybrat</label></div>
+                            <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsv_package" id="gsv_table-premium" data-price="0" data-name="GSV - PREMIUM"> Vybrat</label></div>
                         </div>
                     </div>
-
+                    <!-- Google Street View AIR -->
                     <h5>Google Street View AIR</h5>
                     <div class="comparison-table-wrapper" style="margin-bottom: 40px;">
                         <div class="comparison-table">
-                                <div class="table-header-placeholder"></div>
-                                <div class="table-header header-mini">MINI</div>
-                                <div class="table-header header-basic">BASIC</div>
-                                <div class="table-header header-professional">PROFESSIONAL</div>
-                                <div class="table-header header-premium">PREMIUM</div>
-                                <div class="service-sub-name">Klasické foto</div>
-                                <div class="table-cell">3 - 5 ks</div>
-                                <div class="table-cell">6 - 15 ks</div>
-                                <div class="table-cell">16 - 25 ks</div>
-                                <div class="table-cell">individuální</div>
-                                <div class="service-sub-name">360° foto</div>
-                                <div class="table-cell">2 ks</div>
-                                <div class="table-cell">6 ks</div>
-                                <div class="table-cell">12 ks</div>
-                                <div class="table-cell">individuální</div>
-                                <div class="service-sub-name">Video</div>
-                                <div class="table-cell"><span class="icon-times">✗</span></div>
-                                <div class="table-cell">2x do 30 sec</div>
-                                <div class="table-cell">6x do 30 sec</div>
-                                <div class="table-cell">Individuální</div>
-                                <div class="table-footer service-name table-row-label table-row-even">CENA</div>
-                                <div class="table-footer table-price table-row-even">5 900 Kč</div>
-                                <div class="table-footer table-price table-row-even">8 900 Kč</div>
-                                <div class="table-footer table-price table-row-even">13 900 Kč</div>
-                                <div class="table-footer table-price table-row-even">individuální</div>
-                                <div class="table-footer service-name"></div>
-                                <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsva_package" id="gsva_table_mini" data-price="5900" data-name="GSV AIR - MINI"> Vybrat</label></div>
-                                <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsva_package" id="gsva_table_basic" data-price="8900" data-name="GSV AIR - BASIC"> Vybrat</label></div>
-                                <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsva_package" id="gsva_table_pro" data-price="13900" data-name="GSV AIR - PROFESSIONAL"> Vybrat</label></div>
-                                <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsva_package" id="gsva_table-premium" data-price="0" data-name="GSV AIR - PREMIUM"> Vybrat</label></div>
+                            <div class="table-header-placeholder"></div>
+                            <div class="table-header header-mini">MINI</div>
+                            <div class="table-header header-basic">BASIC</div>
+                            <div class="table-header header-professional">PROFESSIONAL</div>
+                            <div class="table-header header-premium">PREMIUM</div>
+                            <div class="service-sub-name">Klasické foto</div>
+                            <div class="table-cell">3 - 5 ks</div>
+                            <div class="table-cell">6 - 15 ks</div>
+                            <div class="table-cell">16 - 25 ks</div>
+                            <div class="table-cell">individuální</div>
+                            <div class="service-sub-name">360° foto</div>
+                            <div class="table-cell">2 ks</div>
+                            <div class="table-cell">6 ks</div>
+                            <div class="table-cell">12 ks</div>
+                            <div class="table-cell">individuální</div>
+                            <div class="service-sub-name">Video</div>
+                            <div class="table-cell"><span class="icon-times">✗</span></div>
+                            <div class="table-cell">2x do 30 sec</div>
+                            <div class="table-cell">6x do 30 sec</div>
+                            <div class="table-cell">Individuální</div>
+                            <div class="table-footer service-name table-row-label table-row-even">CENA</div>
+                            <div class="table-footer table-price table-row-even">5 900 Kč</div>
+                            <div class="table-footer table-price table-row-even">8 900 Kč</div>
+                            <div class="table-footer table-price table-row-even">13 900 Kč</div>
+                            <div class="table-footer table-price table-row-even">individuální</div>
+                            <div class="table-footer service-name"></div>
+                            <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsva_package" id="gsva_table_mini" data-price="5900" data-name="GSV AIR - MINI"> Vybrat</label></div>
+                            <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsva_package" id="gsva_table_basic" data-price="8900" data-name="GSV AIR - BASIC"> Vybrat</label></div>
+                            <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsva_package" id="gsva_table_pro" data-price="13900" data-name="GSV AIR - PROFESSIONAL"> Vybrat</label></div>
+                            <div class="table-footer"><label class="table-select"><input type="checkbox" name="gsva_package" id="gsva_table-premium" data-price="0" data-name="GSV AIR - PREMIUM"> Vybrat</label></div>
                         </div>
                     </div>
-                    
+                    <!-- Doplňkové služby -->
                     <h5>Doplňkové služby</h5>
                     <div class="flexible-services-grid" style="margin-bottom: 40px;">
                         <label class="service-item">
@@ -531,11 +1122,12 @@
                             <span class="price-note">od 8 900 Kč</span>
                         </label>
                     </div>
-
+                    <!-- NFC Produkty -->
                     <h5>NFC Produkty</h5>
                     <div class="flexible-services-grid">
                         <label class="service-item"><input type="checkbox" id="nfc_karta" data-price="990" data-price-tier="840" data-name="NFC Karta / vizitka"> NFC Karta / vizitka<span class="price-note">990 Kč</span></label>
                         <label class="service-item"><input type="checkbox" id="nfc_stojanek" data-price="1390" data-price-tier="1190" data-name="NFC Stojánek"> NFC Stojánek<span class="price-note">1 390 Kč</span></label>
+                        <label class="service-item"><input type="checkbox" id="nfc_stojanek_maly" data-price="990" data-price-tier="840" data-name="NFC stojánek Malý"> NFC stojánek Malý<span class="price-note">990 Kč</span></label>
                         <label class="service-item"><input type="checkbox" id="nfc_plaketa_hranata" data-price="990" data-price-tier="840" data-name="NFC Plaketa hranatá"> NFC Plaketa hranatá<span class="price-note">990 Kč</span></label>
                         <label class="service-item"><input type="checkbox" id="nfc_plaketa_menu" data-price="990" data-price-tier="840" data-name="NFC Plaketa menu"> NFC Plaketa menu<span class="price-note">990 Kč</span></label>
                         <label class="service-item"><input type="checkbox" id="nfc_plaketa_kulata" data-price="990" data-price-tier="840" data-name="NFC Plaketa kulatá"> NFC Plaketa kulatá<span class="price-note">990 Kč</span></label>
@@ -543,7 +1135,7 @@
                     </div>
                 </div>
             </div>
-
+            <!-- Sekce s rekapitulací -->
             <div id="summary-section" class="hidden">
                 <h4 class="offer-subtitle">Rekapitulace nabídky</h4>
                 <div id="summary-recurring-wrapper" class="hidden">
@@ -554,7 +1146,7 @@
                     <h5>Jednorázové platby</h5>
                     <div id="summary-onetime-list"></div>
                 </div>
-
+                <!-- Celkový souhrn -->
                 <h4 class="offer-subtitle" style="border-bottom: none; margin-bottom: 5px; margin-top: 40px;">Celkový souhrn</h4>
                 <div class="summary-final-totals">
                     <div class="summary-final-totals-grid">
@@ -563,38 +1155,22 @@
                         <hr>
                         <span class="label">Celkem paušální platby:</span>
                         <strong class="value" id="total-recurring-price">0 Kč</strong>
-                        <span class="label summary-sub-total-item">Celkem roční platby:</span>
-                        <span class="value" id="total-yearly-price">0 Kč</span>
-                        <span class="label summary-sub-total-item">Celkem kvartální platby:</span>
-                        <span class="value" id="total-quarterly-price">0 Kč</span>
-                        <span class="label summary-sub-total-item">Celkem půlroční platby:</span>
-                        <span class="value" id="total-half-yearly-price">0 Kč</span>
-                        <span class="label summary-sub-total-item">Celkem měsíční platby:</span>
-                        <span class="value" id="total-monthly-price">0 Kč</span>
                         <hr>
                         <span class="label">Celkem jednorázové platby:</span>
                         <strong class="value" id="total-onetime-price">0 Kč</strong>
                         <hr>
-                        <span class="label">Mezisoučet (bez DPH):</span>
-                        <strong class="value" id="total-subtotal-price">0 Kč</strong>
-
-                        <span class="label">DPH (21%):</span>
-                        <span class="value" id="total-vat-amount">0 Kč</span>
-
-                        <hr>
-                        <span class="label total-price">CELKEM (vč. DPH):</span>
+                        <span class="label total-price">CELKEM (bez DPH):</span>
                         <strong class="value total-price" id="final-total-price-display">0 Kč</strong>
                     </div>
                 </div>
             </div>
-
+            <!-- Tlačítko pro generování -->
             <div class="step-footer">
                 <button type="button" id="open-modal-btn" class="btn"><i class="fas fa-file-alt"></i> Generovat nabídku</button>
             </div>
         </section>
-
     </div>
-
+    <!-- Modální okno pro doplňující informace -->
     <div id="info-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
@@ -606,7 +1182,7 @@
                     <label for="company-name">Název společnosti</label>
                     <input type="text" id="company-name" placeholder="Např. Stavebniny Novák s.r.o.">
                 </div>
-                 <div class="form-group">
+                <div class="form-group">
                     <label for="company-id">IČ</label>
                     <input type="text" id="company-id" placeholder="Např. 12345678">
                 </div>
@@ -622,6 +1198,13 @@
                     <label for="phone">Telefon</label>
                     <input type="tel" id="phone" placeholder="Např. +420 123 456 789">
                 </div>
+                <!-- NOVÁ MOŽNOST PRO GENERACIU POUZE NABÍDKY -->
+                <div class="form-group" style="margin-top: 25px; border-top: 1px solid #eee; padding-top: 15px;">
+                    <label style="display: flex; align-items: center; gap: 10px; font-weight: 600;">
+                        <input type="checkbox" id="generate-only-quote">
+                        Generovat POUZE cenovou nabídku (Strana 3)
+                    </label>
+                </div>
             </div>
             <div class="modal-footer">
                 <button id="generate-offer-pdf-btn" class="btn"><i class="fas fa-file-invoice-dollar"></i> Generovat cenovou nabídku</button>
@@ -629,609 +1212,1426 @@
         </div>
     </div>
 
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const $ = (s) => document.querySelector(s);
+    const offerSection = $('#offer-section');
+    const summarySection = $('#summary-section');
+    const infoModal = $('#info-modal');
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const $ = (s) => document.querySelector(s);
-            const offerSection = $('#offer-section');
-            const summarySection = $('#summary-section');
-            const infoModal = $('#info-modal');
-            
-            // Package prices and savings data
-            const packagePricesYearly = {
-                'package_mini': 19900,
-                'package_basic': 29900,
-                'package_professional': 39900,
-                'package_premium': 0, // Individual package
-            };
+    // Data o cenách balíčků
+    const packagePricesYearly = {
+        'package_mini': 19900,
+        'package_basic': 29900,
+        'package_professional': 39900,
+        'package_premium': 0, // Individuální balíček
+    };
 
-            const formatCurrency = (value, currencySymbol = 'Kč') => {
-                const formatted = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 0 }).format(value);
-                return currencySymbol === 'none' ? formatted : `${formatted} ${currencySymbol}`;
-            };
+    /** * Formátuje číslo jako měnu.
+      */
+    const formatCurrency = (value, currencySymbol = 'Kč') => {
+        const formatted = new Intl.NumberFormat('cs-CZ', {
+            maximumFractionDigits: 0
+        }).format(value);
+        return currencySymbol === 'none' ? formatted : `${formatted} ${currencySymbol}`;
+    };
 
-            /**
-             * Vypočítá cenu hlavního balíčku dle zvolené frekvence platby.
-             */
-            function calculatePackagePrice(packageId, paymentTerm) {
-                const yearlyPrice = packagePricesYearly[packageId] || 0;
-                if (yearlyPrice === 0) return 0; // Pro individuální balíček
+    /** * Vypočítá cenu hlavního balíčku dle zvolené frekvence platby.
+      */
+    function calculatePackagePrice(packageId, paymentTerm) {
+        const yearlyPrice = packagePricesYearly[packageId] || 0;
+        if (yearlyPrice === 0) return 0; // Pro individuální balíček
+        const baseMonthlyPrice = yearlyPrice / 10;
+        switch (paymentTerm) {
+            case 'monthly':
+                return Math.round(baseMonthlyPrice);
+            case 'quarterly':
+                return Math.round(baseMonthlyPrice * 3);
+            case 'half-yearly':
+                return Math.round(baseMonthlyPrice * 6);
+            case 'yearly':
+            default:
+                return yearlyPrice;
+        }
+    }
 
-                const baseMonthlyPrice = yearlyPrice / 10;
+    /** * Vypočítá cenu balíčku správy Google Moje Firma dle zvolené frekvence platby.
+      */
+    function calculateGmfManagePrice(packageId, paymentTerm) {
+        const checkbox = $(`#${packageId}`);
+        if (!checkbox) return 0;
 
-                switch (paymentTerm) {
-                    case 'monthly':
-                        return Math.round(baseMonthlyPrice);
-                    case 'quarterly':
-                        return Math.round(baseMonthlyPrice * 3);
-                    case 'half-yearly':
-                        return Math.round(baseMonthlyPrice * 6);
-                    case 'yearly':
-                    default:
-                        return yearlyPrice;
+        const monthlyPrice = parseFloat(checkbox.dataset.priceMonthly) || 0;
+        const yearlyPrice = parseFloat(checkbox.dataset.priceYearly) || 0;
+
+        if (monthlyPrice === 0 && yearlyPrice === 0) return 0;
+        switch (paymentTerm) {
+            case 'monthly':
+                return monthlyPrice;
+            case 'quarterly':
+                return monthlyPrice * 3;
+            case 'half-yearly':
+                return monthlyPrice * 6;
+            case 'yearly':
+            default:
+                return yearlyPrice;
+        }
+    }
+
+    /** * Přepočítá všechny celkové ceny v rekapitulaci.
+      */
+    function recalculateTotals() {
+        let finalTotal = 0;
+        let totalOriginal = 0;
+        let totalPackageSavings = 0;
+        let totalRecurringPrice = 0;
+        let totalOnetimePrice = 0;
+        let totalYearlyPrice = 0;
+        let totalQuarterlyPrice = 0;
+        let totalHalfYearlyPrice = 0;
+        let totalMonthlyPrice = 0;
+
+        const mainPaymentTerm = document.getElementById('package_payment_term_select').value;
+        const gmfManagePaymentTerm = document.getElementById('gmf_manage_payment_term_select').value;
+
+        // 1. Přepočet cen v tabulce hlavních balíčků
+        document.querySelectorAll('.table-price[data-price-yearly]').forEach(cell => {
+            const yearlyPrice = parseFloat(cell.dataset.priceYearly);
+            const packageId = cell.closest('.comparison-table').querySelector(`[data-price-yearly="${yearlyPrice}"][name="package"]`)?.id;
+
+            let newPrice;
+            if (packageId) {
+                newPrice = calculatePackagePrice(packageId, mainPaymentTerm);
+            } else {
+                newPrice = yearlyPrice; // Fallback? Might need adjustment based on logic
+            }
+            if (newPrice > 0) {
+                cell.textContent = formatCurrency(newPrice);
+            } else if (cell.dataset.priceYearly === "0") { // Check if it's the individual package
+                cell.textContent = "Individuální";
+            }
+        });
+
+
+        // 2. Přepočet úspor v tabulce hlavních balíčků
+        document.querySelectorAll('.savings-amount[data-package-id]').forEach(cell => {
+             // Only update savings if it's not the placeholder ('—')
+            if (cell.textContent !== '—') {
+                if (mainPaymentTerm === 'yearly') {
+                    const finalSavings = parseFloat(cell.dataset.savingsYearly);
+                    cell.textContent = formatCurrency(finalSavings);
+                } else {
+                    const baseSavings = parseFloat(cell.dataset.savingsBase);
+                    cell.textContent = formatCurrency(baseSavings);
                 }
             }
-            
-            /**
-             * Vypočítá cenu balíčku správy Google Moje Firma dle zvolené frekvence platby.
-             */
-            function calculateGmfManagePrice(packageId, paymentTerm) {
-                const checkbox = $(`#${packageId}`);
-                if (!checkbox) return 0;
-                
-                const monthlyPrice = parseFloat(checkbox.dataset.priceMonthly) || 0;
-                const yearlyPrice = parseFloat(checkbox.dataset.priceYearly) || 0;
-                
-                if (monthlyPrice === 0 && yearlyPrice === 0) return 0;
+        });
 
-                switch (paymentTerm) {
-                    case 'monthly':
-                        return monthlyPrice;
-                    case 'quarterly':
-                        return monthlyPrice * 3;
-                    case 'half-yearly':
-                        return monthlyPrice * 6;
-                    case 'yearly':
-                    default:
-                        return yearlyPrice;
+
+        // Přepočet úspor pro GMF
+        document.querySelectorAll('.comparison-table .savings-amount[data-gmf-savings-yearly]').forEach(cell => {
+             // Only update savings if it's not the placeholder ('—')
+             if (cell.textContent !== '—') {
+                if (gmfManagePaymentTerm === 'yearly') {
+                    const savings = parseFloat(cell.dataset.gmfSavingsYearly);
+                    cell.textContent = formatCurrency(savings);
+                } else {
+                    cell.textContent = '0 Kč';
+                }
+            }
+        });
+
+
+        // 3. Přepočet cen v tabulce správy GMF
+        document.querySelectorAll('.table-price[data-management-price-monthly]').forEach(cell => {
+            const yearlyPrice = parseFloat(cell.dataset.managementPriceYearly);
+            const checkbox = cell.closest('.comparison-table').querySelector(`[data-price-yearly="${yearlyPrice}"][name="management_package"]`);
+            const packageId = checkbox?.id;
+
+            let newPrice;
+            if (packageId) {
+                newPrice = calculateGmfManagePrice(packageId, gmfManagePaymentTerm);
+            } else {
+                // Find if this cell corresponds to the "individual" column in GMF management
+                const index = Array.from(cell.parentNode.children).indexOf(cell);
+                const header = cell.closest('.comparison-table').querySelector(`.table-header:nth-child(${index + 1})`);
+                if (header && header.textContent.trim().toUpperCase() === 'PREMIUM') {
+                    newPrice = 0; // Individual
+                } else {
+                    newPrice = yearlyPrice; // Fallback, adjust if needed
                 }
             }
 
+            if (newPrice > 0) {
+                cell.textContent = formatCurrency(newPrice);
+            } else if (newPrice === 0) { // Specifically handle 0 for individual
+                cell.textContent = "individuální";
+            }
+        });
 
-            function recalculateTotals() {
-                let finalTotal = 0;
-                let totalOriginal = 0;
-                let totalPackageSavings = 0;
-                let totalRecurringPrice = 0;
-                let totalOnetimePrice = 0;
-                let totalYearlyPrice = 0;
-                let totalQuarterlyPrice = 0;
-                let totalHalfYearlyPrice = 0;
-                let totalMonthlyPrice = 0;
 
-                
+        // 4. Přepočet cen v rekapitulaci
+        if (!summarySection.classList.contains('hidden')) {
+            document.querySelectorAll('.summary-item').forEach(itemRow => {
+                const itemId = itemRow.dataset.id;
+                const quantity = parseInt(itemRow.querySelector('.summary-quantity').value) || 1;
+                const discount = parseFloat(itemRow.querySelector('.summary-discount').value) || 0; // Manuální sleva %
+                const discountInfoSpan = itemRow.querySelector('.discount-info');
+
+                let originalUnitPice = parseFloat(itemRow.dataset.price);
+                let effectiveBasePrice = originalUnitPice; // Cena *po* množstevní slevě, ale *před* manuální slevou
+                // Zohlednění platebních období pro paušální služby
+                if (itemId.startsWith('package_')) {
+                    effectiveBasePrice = calculatePackagePrice(itemId, mainPaymentTerm);
+                    originalUnitPice = effectiveBasePrice; // U balíčků je původní cena rovna efektivní ceně (dle platby)
+                } else if (itemId.includes('_manage_')) {
+                    effectiveBasePrice = calculateGmfManagePrice(itemId, gmfManagePaymentTerm);
+                    originalUnitPice = effectiveBasePrice; // Stejné jako u balíčků
+                }
+                // Zohlednění množstevní slevy pro NFC
+                else if (!itemId.startsWith('package_') && !itemId.includes('_manage_')) {
+                    const tierPrice = itemRow.dataset.priceTier ? parseFloat(itemRow.dataset.priceTier) : null;
+                    if (tierPrice !== null && quantity >= 5) {
+                        effectiveBasePrice = tierPrice; // Efektivní cena je cena po množstevní slevě
+                        discountInfoSpan.innerHTML = `(Množstevní sleva: ${formatCurrency(originalUnitPice, 'none')} Kč → ${formatCurrency(effectiveBasePrice, 'none')} Kč/ks)`;
+                    } else {
+                        // effectiveBasePrice je již originalUnitPice
+                        discountInfoSpan.innerHTML = '';
+                    }
+                }
+
+                const priceBeforeManualDiscount = effectiveBasePrice * quantity; // Cena celkem po množstevní slevě
+                const priceBeforeAllDiscounts = originalUnitPice * quantity; // Absolutní původní cena celkem
+                const discountedLineTotal = priceBeforeManualDiscount * (1 - (discount / 100)); // Finální cena po všech slevách
+                // Zobrazení původní a diskontované ceny
+                const originalPriceSpan = itemRow.querySelector('.price-original');
+                // Zobrazí původní cenu, pokud se liší od finální ceny
+                if (Math.round(discountedLineTotal) !== Math.round(priceBeforeAllDiscounts)) {
+                    originalPriceSpan.textContent = formatCurrency(priceBeforeAllDiscounts);
+                    originalPriceSpan.style.display = 'block';
+                } else {
+                    originalPriceSpan.textContent = '';
+                    originalPriceSpan.style.display = 'none';
+                }
+                itemRow.querySelector('.price-discounted').textContent = formatCurrency(discountedLineTotal);
+
+                // Rozdělení do kategorií plateb
+                const paymentType = itemRow.querySelector('.summary-item-payment-type')?.textContent || '';
+                if (itemRow.closest('#summary-recurring-list')) {
+                    if (paymentType.includes('půlroční')) {
+                        totalHalfYearlyPrice += discountedLineTotal;
+                    } else if (paymentType.includes('roční')) {
+                        totalYearlyPrice += discountedLineTotal;
+                    } else if (paymentType.includes('kvartální')) {
+                        totalQuarterlyPrice += discountedLineTotal;
+                    } else if (paymentType.includes('měsíční')) {
+                        totalMonthlyPrice += discountedLineTotal;
+                    }
+                } else if (itemRow.closest('#summary-onetime-list')) {
+                    totalOnetimePrice += discountedLineTotal;
+                }
+
+                totalOriginal += priceBeforeAllDiscounts; // Součet absolutně původních cen
+                finalTotal += discountedLineTotal; // Součet finálních cen
+            });
+
+            totalRecurringPrice = totalYearlyPrice + totalQuarterlyPrice + totalHalfYearlyPrice + totalMonthlyPrice;
+
+            // Přidání úspor z balíčků
+            const selectedMainPackage = document.querySelector('input[type="checkbox"][name="package"]:checked');
+            if (selectedMainPackage) {
+                const packageId = selectedMainPackage.id;
+                const savingsCell = document.querySelector(`.savings-amount[data-package-id="${packageId}"]`);
+                if (savingsCell && savingsCell.textContent !== '—') { // Check it's not the placeholder
+                    const savingsAttribute = mainPaymentTerm === 'yearly' ? 'savingsYearly' : 'savingsBase';
+                    const savingsValue = parseFloat(savingsCell.dataset[savingsAttribute]);
+                    if (!isNaN(savingsValue)) {
+                        totalPackageSavings += savingsValue;
+                    }
+                }
+            }
+
+            const selectedGmfManage = document.querySelector('input[type="checkbox"][name="management_package"]:checked');
+             if (selectedGmfManage) {
+                const gmfSavingsCell = document.querySelector(`.savings-amount[data-gmf-savings-yearly][data-package-id="${selectedGmfManage.id}"]`);
+                // Only add savings if yearly payment is selected and it's not the placeholder
+                if (gmfManagePaymentTerm === 'yearly' && gmfSavingsCell && gmfSavingsCell.textContent !== '—') {
+                    const savingsValue = parseFloat(gmfSavingsCell.dataset.gmfSavingsYearly);
+                    if (!isNaN(savingsValue)) {
+                        totalPackageSavings += savingsValue;
+                    }
+                }
+             }
+
+
+            // Aktualizace finálních součtů
+            // Celková sleva = (Součet původních cen + Úspory z balíčků) - Finální cena
+            $('#total-discount-amount').textContent = formatCurrency(totalOriginal + totalPackageSavings - finalTotal);
+            $('#total-recurring-price').textContent = formatCurrency(totalRecurringPrice);
+            $('#total-onetime-price').textContent = formatCurrency(totalOnetimePrice);
+
+            const subtotal = totalRecurringPrice + totalOnetimePrice;
+            // Finální cena je nyní mezisoučet (bez DPH)
+            $('#final-total-price-display').textContent = formatCurrency(subtotal);
+        }
+    }
+
+
+    /** * Aktualizuje sekci rekapitulace na základě vybraných položek.
+      */
+    function updateSummary() {
+        const allChecked = offerSection.querySelectorAll('input[type="checkbox"]:checked');
+        const recurringList = $('#summary-recurring-list');
+        const onetimeList = $('#summary-onetime-list');
+
+        // Uchování hodnot zadaných uživatelem (počet, sleva)
+        const preservedValues = new Map();
+        document.querySelectorAll('.summary-item').forEach(item => {
+            preservedValues.set(item.dataset.id, {
+                quantity: item.querySelector('.summary-quantity').value,
+                discount: item.querySelector('.summary-discount').value
+            });
+        });
+
+        recurringList.innerHTML = '';
+        onetimeList.innerHTML = '';
+
+        if (allChecked.length === 0) {
+            summarySection.classList.add('hidden');
+            // Ensure totals are reset when no items are selected
+             $('#total-discount-amount').textContent = formatCurrency(0);
+             $('#total-recurring-price').textContent = formatCurrency(0);
+             $('#total-onetime-price').textContent = formatCurrency(0);
+             $('#final-total-price-display').textContent = formatCurrency(0);
+            return;
+        }
+        summarySection.classList.remove('hidden');
+
+        const recurringItems = [],
+              onetimeItems = [];
+
+        // Rozdělení položek na paušální a jednorázové
+        allChecked.forEach(checkbox => {
+            let item = {
+                id: checkbox.id,
+                name: checkbox.dataset.name,
+                price: parseFloat(checkbox.dataset.price),
+                priceTier: checkbox.dataset.priceTier || null,
+                paymentType: null,
+                monthlyPrice: checkbox.dataset.priceMonthly || null,
+                yearlyPrice: checkbox.dataset.priceYearly || null,
+            };
+
+            // Don't add description for NFC items in summary
+            // if (checkbox.name === 'package' || checkbox.name === 'management_package') {
+            //     item.name += ' (Roční služba)';
+            // }
+
+            if (checkbox.name === 'package') {
                 const mainPaymentTerm = document.getElementById('package_payment_term_select').value;
+                switch (mainPaymentTerm) {
+                    case 'yearly':
+                        item.paymentType = 'roční';
+                        break;
+                    case 'monthly':
+                        item.paymentType = 'měsíční';
+                        break;
+                    case 'quarterly':
+                        item.paymentType = 'kvartální';
+                        break;
+                    case 'half-yearly':
+                        item.paymentType = 'půlroční';
+                        break;
+                }
+            } else if (checkbox.name === 'management_package') {
                 const gmfManagePaymentTerm = document.getElementById('gmf_manage_payment_term_select').value;
-
-                // 1. Recalculate prices in the main table based on payment term
-                document.querySelectorAll('.table-price[data-price-yearly]').forEach(cell => {
-                    const yearlyPrice = parseFloat(cell.dataset.priceYearly);
-                    const packageId = cell.closest('.comparison-table').querySelector(`[data-price-yearly="${yearlyPrice}"][name="package"]`)?.id;
-
-                    let newPrice;
-                    if (packageId) {
-                        newPrice = calculatePackagePrice(packageId, mainPaymentTerm);
-                    } else {
-                        newPrice = yearlyPrice;
-                    }
-
-                    if(newPrice > 0) {
-                       cell.textContent = formatCurrency(newPrice);
-                    } else {
-                       cell.textContent = "Individuální";
-                    }
-                });
-                
-                // 2. Recalculate savings in the main package table based on payment term
-                document.querySelectorAll('.savings-amount[data-package-id]').forEach(cell => {
-                    if (mainPaymentTerm === 'yearly') {
-                        const finalSavings = parseFloat(cell.dataset.savingsYearly);
-                        cell.textContent = formatCurrency(finalSavings);
-                    } else {
-                        const baseSavings = parseFloat(cell.dataset.savingsBase);
-                        cell.textContent = formatCurrency(baseSavings);
-                    }
-                });
-
-                document.querySelectorAll('.comparison-table .savings-amount[data-gmf-savings-yearly]').forEach(cell => {
-                    if (gmfManagePaymentTerm === 'yearly') {
-                        const savings = parseFloat(cell.dataset.gmfSavingsYearly);
-                        cell.textContent = formatCurrency(savings);
-                    } else {
-                        cell.textContent = '0 Kč';
-                    }
-                });
-
-                // 3. Recalculate prices for GMF management table
-                document.querySelectorAll('.table-price[data-management-price-monthly]').forEach(cell => {
-                    const yearlyPrice = parseFloat(cell.dataset.managementPriceYearly);
-                    const checkbox = cell.closest('.comparison-table').querySelector(`[data-price-yearly="${yearlyPrice}"][name="management_package"]`);
-                    const packageId = checkbox?.id;
-                    
-                    let newPrice;
-                    if (packageId) {
-                        newPrice = calculateGmfManagePrice(packageId, gmfManagePaymentTerm);
-                    } else {
-                        newPrice = 0;
-                    }
-
-                    if (newPrice > 0) {
-                        cell.textContent = formatCurrency(newPrice);
-                    } else {
-                        cell.textContent = "individuální";
-                    }
-                });
-
-                if (!summarySection.classList.contains('hidden')) {
-                    document.querySelectorAll('.summary-item').forEach(itemRow => {
-                        const itemId = itemRow.dataset.id;
-                        const quantity = parseInt(itemRow.querySelector('.summary-quantity').value) || 1;
-                        const discount = parseFloat(itemRow.querySelector('.summary-discount').value) || 0;
-                        const discountInfoSpan = itemRow.querySelector('.discount-info');
-
-                        let basePrice = parseFloat(itemRow.dataset.price); 
-                        
-                        if (itemId.startsWith('package_')) {
-                            basePrice = calculatePackagePrice(itemId, mainPaymentTerm);
-                        } else if (itemId.includes('_manage_')) {
-                            basePrice = calculateGmfManagePrice(itemId, gmfManagePaymentTerm);
-                        }
-
-                        if (!itemId.startsWith('package_') && !itemId.includes('_manage_')) {
-                            const tierPrice = itemRow.dataset.priceTier ? parseFloat(itemRow.dataset.priceTier) : null;
-                            if (tierPrice !== null && quantity >= 5) {
-                                const originalPricePerUnit = parseFloat(itemRow.dataset.price);
-                                basePrice = tierPrice;
-                                discountInfoSpan.innerHTML = `(Množstevní sleva: ${formatCurrency(originalPricePerUnit, 'none')} Kč → ${formatCurrency(tierPrice, 'none')} Kč/ks)`;
-                            } else {
-                                if (itemRow.dataset.price) basePrice = parseFloat(itemRow.dataset.price);
-                                discountInfoSpan.innerHTML = '';
-                            }
-                        }
-                        
-                        const priceBeforeDiscount = basePrice * quantity;
-                        const discountedLineTotal = priceBeforeDiscount * (1 - (discount / 100));
-
-                        itemRow.querySelector('.price-discounted').textContent = formatCurrency(discountedLineTotal);
-
-                        const paymentType = itemRow.querySelector('.summary-item-payment-type')?.textContent || '';
-                        if (itemRow.closest('#summary-recurring-list')) {
-                            if (paymentType.includes('půlroční')) {
-                                totalHalfYearlyPrice += discountedLineTotal;
-                            } else if (paymentType.includes('roční')) {
-                                totalYearlyPrice += discountedLineTotal;
-                            } else if (paymentType.includes('kvartální')) {
-                                totalQuarterlyPrice += discountedLineTotal;
-                            } else if (paymentType.includes('měsíční')) {
-                                totalMonthlyPrice += discountedLineTotal;
-                            }
-                        } else if (itemRow.closest('#summary-onetime-list')) {
-                            totalOnetimePrice += discountedLineTotal;
-                        }
-                        
-                        totalOriginal += priceBeforeDiscount;
-                        finalTotal += discountedLineTotal;
-                    });
-                    
-                    totalRecurringPrice = totalYearlyPrice + totalQuarterlyPrice + totalHalfYearlyPrice + totalMonthlyPrice;
-
-                    const selectedMainPackage = document.querySelector('input[type="checkbox"][name="package"]:checked');
-                    if (selectedMainPackage) {
-                        const packageId = selectedMainPackage.id;
-                        const savingsCell = document.querySelector(`.savings-amount[data-package-id="${packageId}"]`);
-                        if (savingsCell) {
-                            const savingsAttribute = mainPaymentTerm === 'yearly' ? 'savingsYearly' : 'savingsBase';
-                            const savingsValue = parseFloat(savingsCell.dataset[savingsAttribute]);
-                            if (!isNaN(savingsValue)) {
-                                totalPackageSavings += savingsValue;
-                            }
-                        }
-                    }
-                    
-                    const selectedGmfManage = document.querySelector('input[type="checkbox"][name="management_package"]:checked');
-                    if (selectedGmfManage && gmfManagePaymentTerm === 'yearly') {
-                        const gmfSavingsCell = document.querySelector(`.savings-amount[data-gmf-savings-yearly][data-package-id="${selectedGmfManage.id}"]`);
-                        if (gmfSavingsCell) {
-                            const savingsValue = parseFloat(gmfSavingsCell.dataset.gmfSavingsYearly);
-                            if (!isNaN(savingsValue)) {
-                                totalPackageSavings += savingsValue;
-                            }
-                        }
-                    }
-
-                    $('#total-discount-amount').textContent = formatCurrency(totalOriginal - finalTotal + totalPackageSavings);
-                    $('#total-recurring-price').textContent = formatCurrency(totalRecurringPrice);
-                    $('#total-onetime-price').textContent = formatCurrency(totalOnetimePrice);
-                    $('#total-yearly-price').textContent = formatCurrency(totalYearlyPrice);
-                    $('#total-quarterly-price').textContent = formatCurrency(totalQuarterlyPrice);
-                    $('#total-half-yearly-price').textContent = formatCurrency(totalHalfYearlyPrice);
-                    $('#total-monthly-price').textContent = formatCurrency(totalMonthlyPrice);
-
-                    const subtotal = totalRecurringPrice + totalOnetimePrice;
-                    const taxRate = 0.21;
-                    const taxAmount = subtotal * taxRate;
-                    const finalTotalWithVat = subtotal + taxAmount;
-
-                    $('#total-subtotal-price').textContent = formatCurrency(subtotal);
-                    $('#total-vat-amount').textContent = formatCurrency(taxAmount);
-                    $('#final-total-price-display').textContent = formatCurrency(finalTotalWithVat);
+                switch (gmfManagePaymentTerm) {
+                    case 'yearly':
+                        item.paymentType = 'roční';
+                        break;
+                    case 'monthly':
+                        item.paymentType = 'měsíční';
+                        break;
+                    case 'quarterly':
+                        item.paymentType = 'kvartální';
+                        break;
+                    case 'half-yearly':
+                        item.paymentType = 'půlroční';
+                        break;
                 }
             }
 
-            function updateSummary() {
-                recalculateTotals(); 
-                const allChecked = offerSection.querySelectorAll('input[type="checkbox"]:checked');
-                const recurringList = $('#summary-recurring-list');
-                const onetimeList = $('#summary-onetime-list');
-                
-                const preservedValues = new Map();
-                document.querySelectorAll('.summary-item').forEach(item => {
-                    preservedValues.set(item.dataset.id, {
-                        quantity: item.querySelector('.summary-quantity').value,
-                        discount: item.querySelector('.summary-discount').value
-                    });
-                });
+            if (item.paymentType) {
+                recurringItems.push(item);
+            } else {
+                onetimeItems.push(item);
+            }
+        });
 
-                recurringList.innerHTML = '';
-                onetimeList.innerHTML = '';
-
-                if (allChecked.length === 0) {
-                    summarySection.classList.add('hidden');
-                    return;
-                }
-
-                summarySection.classList.remove('hidden');
-                const recurringItems = [], onetimeItems = [];
-
-                allChecked.forEach(checkbox => {
-                    let item = {
-                        id: checkbox.id,
-                        name: checkbox.dataset.name,
-                        price: parseFloat(checkbox.dataset.price),
-                        priceTier: checkbox.dataset.priceTier || null,
-                        paymentType: null,
-                        monthlyPrice: checkbox.dataset.priceMonthly || null,
-                        yearlyPrice: checkbox.dataset.priceYearly || null,
-                    };
-
-                    if (checkbox.name === 'package' || checkbox.name === 'management_package') {
-                        item.name += ' (Roční služba)';
-                    }
-
-                    if (checkbox.name === 'package') {
-                        const mainPaymentTerm = document.getElementById('package_payment_term_select').value;
-                        	switch(mainPaymentTerm) {
-                        	    	case 'yearly': item.paymentType = 'roční'; break;
-                        	    	case 'monthly': item.paymentType = 'měsíční'; break;
-                        	    	case 'quarterly': item.paymentType = 'kvartální'; break;
-                        	    	case 'half-yearly': item.paymentType = 'půlroční'; break;
-                        	}
-                    } else if (checkbox.name === 'management_package') {
-                        const gmfManagePaymentTerm = document.getElementById('gmf_manage_payment_term_select').value;
-                        	switch(gmfManagePaymentTerm) {
-                        	    	case 'yearly': item.paymentType = 'roční'; break;
-                        	    	case 'monthly': item.paymentType = 'měsíční'; break;
-                        	    	case 'quarterly': item.paymentType = 'kvartální'; break;
-                        	    	case 'half-yearly': item.paymentType = 'půlroční'; break;
-                        	}
-                    }
-                    
-                    if (item.paymentType) {
-                        recurringItems.push(item);
-                    } else {
-                        onetimeItems.push(item);
-                    }
-                });
-
-                const renderList = (items, container) => {
-                    items.forEach(item => {
-                        const values = preservedValues.get(item.id) || { quantity: 1, discount: 0 };
-                        const priceTierAttr = item.priceTier ? `data-price-tier="${item.priceTier}"` : '';
-                        const monthlyPriceAttr = item.monthlyPrice ? `data-price-monthly="${item.monthlyPrice}"` : '';
-                        const yearlyPriceAttr = item.yearlyPrice ? `data-price-yearly="${item.yearlyPrice}"` : '';
-                        const paymentTypeSpan = item.paymentType ? `<span class="summary-item-payment-type">${item.paymentType} platba</span>` : '';
-                        const itemHtml = `
-                            <div class="summary-item" data-id="${item.id}" data-price="${item.price}" ${priceTierAttr} ${monthlyPriceAttr} ${yearlyPriceAttr}>
-                                <button class="remove-summary-item" title="Odebrat položku">&times;</button>
-                                <div class="summary-item-name">${item.name}<span class="discount-info"></span></div>
-                                <div class="summary-item-controls">
-                                    ${paymentTypeSpan}
-                                    <label>Počet:</label>
-                                    <input type="number" class="summary-quantity" value="${values.quantity}" min="1">
-                                </div>
-                                <div class="summary-item-controls">
-                                    <label>Sleva:</label>
-                                    <input type="number" class="summary-discount" value="${values.discount}" min="0" max="100"> %
-                                </div>
-                                <div class="summary-item-price">
-                                    <span class="price-discounted"></span>
-                                </div>
-                            </div>
-                        `;
-                        container.innerHTML += itemHtml;
-                    });
+        // Vykreslení seznamů
+        const renderList = (items, container) => {
+            items.forEach(item => {
+                const values = preservedValues.get(item.id) || {
+                    quantity: 1,
+                    discount: 0
                 };
+                const priceTierAttr = item.priceTier ? `data-price-tier="${item.priceTier}"` : '';
+                const monthlyPriceAttr = item.monthlyPrice ? `data-price-monthly="${item.monthlyPrice}"` : '';
+                const yearlyPriceAttr = item.yearlyPrice ? `data-price-yearly="${item.yearlyPrice}"` : '';
+                const paymentTypeSpan = item.paymentType ? `<span class="summary-item-payment-type">${item.paymentType} platba</span>` : '';
+                // Disable quantity input for packages
+                 const quantityInputDisabled = (item.id.startsWith('package_') || item.id.includes('_manage_') || item.id.startsWith('gsv_') || item.id.startsWith('gsva_')) ? 'disabled' : '';
+                 const quantityValue = quantityInputDisabled ? 1 : values.quantity; // Force quantity to 1 if disabled
 
-                renderList(recurringItems, recurringList);
-                renderList(onetimeItems, onetimeList);
-                
-                $('#summary-recurring-wrapper').classList.toggle('hidden', recurringItems.length === 0);
-                $('#summary-onetime-wrapper').classList.toggle('hidden', onetimeItems.length === 0);
-
-                recalculateTotals();
-            }
-
-            offerSection.addEventListener('change', (e) => {
-                const target = e.target;
-                if (target.matches('input[type="checkbox"]')) {
-                    if (target.name === 'management_package' || target.name === 'package' || target.name === 'gsv_package' || target.name === 'gsva_package') {
-                        document.querySelectorAll(`input[name="${target.name}"]`).forEach(checkbox => {
-                            if (checkbox !== target) {
-                                checkbox.checked = false;
-                            }
-                        });
-                    }
-                    updateSummary();
-                }
-                 if (target.matches('.payment-select')) {
-                     updateSummary();
-                 }
-            });
-
-            summarySection.addEventListener('input', (e) => {
-                if (e.target.matches('.summary-quantity, .summary-discount')) {
-                    recalculateTotals();
-                }
-            });
-
-            summarySection.addEventListener('click', (e) => {
-                if (e.target.matches('.remove-summary-item')) {
-                    const itemId = e.target.closest('.summary-item').dataset.id;
-                    const checkbox = $(`#${itemId}`);
-                    if (checkbox) {
-                        checkbox.checked = false;
-                        checkbox.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
-                }
-            });
-            
-            async function generateAndDownloadPdf() {
-                const createBtn = $(`#generate-offer-pdf-btn`);
-                const originalButtonText = createBtn.innerHTML;
-                createBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generuji...';
-                createBtn.disabled = true;
-
-                const logoUrl = 'https://iili.io/KnfRVlp.png';
-
-                const issueDate = new Date();
-                const validUntilDate = new Date();
-                validUntilDate.setDate(issueDate.getDate() + 7);
-
-                const pdfTemplate = `
-                <!DOCTYPE html>
-                <html lang="cs">
-                <head>
-                    <meta charset="UTF-8">
-                    <title>Cenová nabídka</title>
-                    <style>
-                        body { font-family: 'Poppins', sans-serif; margin: 0; padding: 0; background-color: #ffffff; color: #3c4043;}
-                        .container { max-width: 800px; margin: 0 auto; background-color: #ffffff; padding: 40px; }
-                        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #34a853; padding-bottom: 20px; margin-bottom: 30px; }
-                        .header-title h1 { color: #34a853; font-size: 28px; margin: 0; font-weight: 700; border-bottom: none; }
-                        .header-logo img { max-width: 150px; height: auto; }
-                        .section-block { display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 14px; line-height: 1.6; }
-                        .section-block h3 { color: #34a853; font-size: 16px; margin-bottom: 8px; font-weight: 600; }
-                        .section-block p { margin: 0; color: #555; }
-                        .item-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-                        .item-table th, .item-table td { text-align: left; padding: 12px; border-bottom: 1px solid #ebf4f5; font-size: 13px; }
-                        .item-table thead th { background-color: #f1f3f4; color: #3c4043; font-weight: 600; }
-                        .item-table .item-name { font-weight: 600; color: #202124; }
-                        .total-summary { margin-top: 30px; }
-                        .total-summary table { width: 60%; margin-left: auto; border-collapse: collapse; }
-                        .total-summary td { padding: 10px; font-size: 14px; border-bottom: 1px solid #ebf4f5; }
-                        .total-summary tr:last-child td { border-bottom: none; }
-                        .total-summary .label { color: #555; text-align: right; padding-right: 20px; }
-                        .total-summary .value { font-weight: 600; text-align: right; }
-                        .total-summary .total-row td { font-weight: 700; font-size: 16px; color: #34a853; border-top: 2px solid #34a853; padding-top: 15px; }
-                        .footer { margin-top: 40px; padding-top: 20px; border-top: 2px solid #34a853; text-align: center; font-size: 12px; color: #777; }
-                        .invoice-details p { margin: 5px 0; font-size: 14px; }
-                    </style>
-                </head>
-                <body>
-                    <div class="container" id="pdf-content">
-                        <div class="header">
-                            <div class="header-title"><h1>CENOVÁ NABÍDKA</h1></div>
-                            <div class="header-logo"><img src="${logoUrl}" alt="Logo firmy"></div>
+                const itemHtml = `
+                    <div class="summary-item" data-id="${item.id}" data-price="${item.price}" ${priceTierAttr} ${monthlyPriceAttr} ${yearlyPriceAttr}>
+                        <button class="remove-summary-item" title="Odebrat položku">&times;</button>
+                        <div class="summary-item-name">${item.name}<span class="discount-info"></span></div>
+                        <div class="summary-item-controls">
+                            ${paymentTypeSpan}
+                            <label>Počet:</label>
+                             <input type="number" class="summary-quantity" value="${quantityValue}" min="1" ${quantityInputDisabled}>
                         </div>
-                        <div class="invoice-details">
-                            <p><strong>Datum vystavení:</strong> ${issueDate.toLocaleDateString('cs-CZ')}</p>
-                            <p><strong>Platnost nabídky do:</strong> ${validUntilDate.toLocaleDateString('cs-CZ')}</p>
+                        <div class="summary-item-controls">
+                            <label>Sleva:</label>
+                            <input type="number" class="summary-discount" value="${values.discount}" min="0" max="100"> %
                         </div>
-                        <div class="section-block">
-                            <div class="dodavatel">
-                                <h3>Dodavatel:</h3>
-                                <p><strong>STREEWVIEW CZECH s.r.o.</strong><br>Na Folimance 2155/15<br>Praha - Vinohrady, 120 00<br>IČ: 08619671<br>DIČ: CZ08619671</p>
-                            </div>
-                            <div class="zakaznik">
-                                <h3>Zákazník:</h3>
-                                <p><strong>${$('#company-name').value || ' neuvedeno'}</strong><br>
-                                IČ: ${$('#company-id').value || ' neuvedeno'}<br>
-                                Kontaktní osoba: ${$('#contact-person').value || ' neuvedeno'}<br>
-                                Email: ${$('#email').value || ' neuvedeno'}<br>
-                                Telefon: ${$('#phone').value || ' neuvedeno'}</p>
-                            </div>
-                        </div>
-                        <table class="item-table">
-                            <thead>
-                                <tr>
-                                    <th>Popis</th>
-                                    <th>Typ platby</th>
-                                    <th>Počet</th>
-                                    <th>Cena/jedn.</th>
-                                    <th>Sleva</th>
-                                    <th>Celkem</th>
-                                </tr>
-                            </thead>
-                            <tbody id="invoice-items">${generatePdfItemsHtml()}</tbody>
-                        </table>
-                        <div class="total-summary">
-                            <table>
-                                <tbody id="pdf-totals">
-                                    <!-- Součty budou vloženy zde -->
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="footer">
-                            <p>Děkujeme za váš zájem o naše služby. V případě dotazů nás neváhejte kontaktovat.</p>
+                        <div class="summary-item-price">
+                            <!-- Přidán span pro původní cenu -->
+                            <span class="price-original" style="display: none; font-size: 0.9em; text-decoration: line-through;"></span>
+                            <span class="price-discounted"></span>
                         </div>
                     </div>
-                </body>
-                </html>
                 `;
+                container.innerHTML += itemHtml;
+            });
+        };
 
-                const pdfContainer = document.createElement('div');
-                pdfContainer.style.position = 'absolute';
-                pdfContainer.style.left = '-9999px'; // Skryje prvek mimo obrazovku
-                pdfContainer.style.width = '800px'; // Nastaví pevnou šířku pro konzistentní renderování
-                pdfContainer.innerHTML = pdfTemplate;
-                document.body.appendChild(pdfContainer);
-                
-                calculateAndRenderPdfTotals(pdfContainer);
 
-                try {
-                    const { jsPDF } = window.jspdf;
-                    const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
-                    
-                    const canvas = await html2canvas(pdfContainer.querySelector('#pdf-content'), {
-                        scale: 2,
-                        useCORS: true, // Povolí načítání obrázků z jiných domén
-                        allowTaint: true,
-                        width: 800 // Explicitní šířka pro canvas
-                    });
+        renderList(recurringItems, recurringList);
+        renderList(onetimeItems, onetimeList);
 
-                    const imgData = canvas.toDataURL('image/png');
-                    const pdfWidth = pdf.internal.pageSize.getWidth();
-                    const imgHeight = canvas.height * pdfWidth / canvas.width;
-                    let heightLeft = imgHeight;
-                    let position = 0;
-                    const pdfHeight = pdf.internal.pageSize.getHeight();
+        $('#summary-recurring-wrapper').classList.toggle('hidden', recurringItems.length === 0);
+        $('#summary-onetime-wrapper').classList.toggle('hidden', onetimeItems.length === 0);
 
-                    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
-                    heightLeft -= pdfHeight;
-
-                    while (heightLeft > 0) {
-                        position = heightLeft - imgHeight;
-                        pdf.addPage();
-                        pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
-                        heightLeft -= pdfHeight;
+        recalculateTotals();
+    }
+    // --- Event Listenery ---
+    // Změny ve výběru služeb
+    offerSection.addEventListener('change', (e) => {
+        const target = e.target;
+        if (target.matches('input[type="checkbox"]')) {
+            // Zajištění exkluzivního výběru pro skupiny balíčků
+            if (target.name === 'management_package' || target.name === 'package' || target.name === 'gsv_package' || target.name === 'gsva_package' || target.name === 'gsv_car_option') {
+                document.querySelectorAll(`input[name="${target.name}"]`).forEach(checkbox => {
+                    if (checkbox !== target) {
+                        checkbox.checked = false;
                     }
-
-                    const companyName = $('#company-name').value || 'Nespecifikováno';
-                    const fileName = `Cenová nabídka Google služby - ${companyName}.pdf`;
-                    pdf.save(fileName);
-
-                } catch (error) {
-                    console.error('Chyba při generování PDF:', error);
-                    alert('Při generování PDF došlo k chybě. Zkuste to prosím znovu.');
-                } finally {
-                    document.body.removeChild(pdfContainer);
-                    createBtn.innerHTML = originalButtonText;
-                    createBtn.disabled = false;
-                }
-            }
-
-            function generatePdfItemsHtml() {
-                let html = '';
-                document.querySelectorAll('#summary-section .summary-item').forEach(itemRow => {
-                    const name = itemRow.querySelector('.summary-item-name').firstChild.textContent.trim();
-                    const paymentType = itemRow.querySelector('.summary-item-payment-type')?.textContent.replace(' platba', '') || 'Jednorázová';
-                    const quantity = parseInt(itemRow.querySelector('.summary-quantity').value);
-                    const discount = parseFloat(itemRow.querySelector('.summary-discount').value);
-                    const finalPrice = parseFloat(itemRow.querySelector('.price-discounted').textContent.replace(/[^\d,-]/g, '').replace(',', '.'));
-                    
-                    // Výpočet ceny za jednotku před slevou
-                    let basePricePerUnit = 0;
-                    if (quantity > 0 && (1 - discount / 100) > 0) {
-                        basePricePerUnit = (finalPrice / quantity) / (1 - discount / 100);
-                    }
-                    
-                    html += `
-                        <tr>
-                            <td class="item-name">${name}</td>
-                            <td>${paymentType}</td>
-                            <td>${quantity}</td>
-                            <td>${formatCurrency(basePricePerUnit)}</td>
-                            <td>${discount}%</td>
-                            <td>${formatCurrency(finalPrice)}</td>
-                        </tr>
-                    `;
                 });
-                return html;
             }
+             // Pokud se vybere "Optimalizace vč. roční správy", odškrtni "Optimalizace bez roční správy"
+             if (target.id === 'gmf_optimize_full' && target.checked) {
+                 const otherCheckbox = document.getElementById('gmf_optimize_one');
+                 if (otherCheckbox) otherCheckbox.checked = false;
+             }
+             // Pokud se vybere "Optimalizace bez roční správy", odškrtni "Optimalizace vč. roční správy"
+             if (target.id === 'gmf_optimize_one' && target.checked) {
+                 const otherCheckbox = document.getElementById('gmf_optimize_full');
+                 if (otherCheckbox) otherCheckbox.checked = false;
+             }
+            updateSummary();
+        }
+        if (target.matches('.payment-select')) {
+            updateSummary();
+        }
+    });
 
-            function calculateAndRenderPdfTotals(pdfContainer) {
-                const totalsBody = pdfContainer.querySelector('#pdf-totals');
-                if(!totalsBody) return;
-
-                const totalDiscount = parseFloat($('#total-discount-amount').textContent.replace(/[^\d,-]/g, '').replace(',', '.'));
-                const recurringTotal = parseFloat($('#total-recurring-price').textContent.replace(/[^\d,-]/g, '').replace(',', '.'));
-                const onetimeTotal = parseFloat($('#total-onetime-price').textContent.replace(/[^\d,-]/g, '').replace(',', '.'));
-                const subtotal = recurringTotal + onetimeTotal;
-                const taxRate = 0.21;
-                const taxAmount = subtotal * taxRate;
-                const finalTotal = subtotal + taxAmount;
-                
-                let totalsHtml = `
-                    <tr><td class="label" style="color: #d93025;">Celková sleva:</td><td class="value" style="color: #d93025;">-${formatCurrency(totalDiscount)}</td></tr>
-                    <tr><td class="label">Celkem paušální platby:</td><td class="value">${formatCurrency(recurringTotal)}</td></tr>
-                    <tr><td class="label">Celkem jednorázové platby:</td><td class="value">${formatCurrency(onetimeTotal)}</td></tr>
-                    <tr><td class="label">Mezisoučet (bez DPH):</td><td class="value">${formatCurrency(subtotal)}</td></tr>
-                    <tr><td class="label">DPH (21%):</td><td class="value">${formatCurrency(taxAmount)}</td></tr>
-                    <tr class="total-row"><td class="label">CELKOVÁ ČÁSTKA (vč. DPH):</td><td class="value">${formatCurrency(finalTotal)}</td></tr>
-                `;
-
-                totalsBody.innerHTML = totalsHtml;
-            }
-            
-            // Otevření modálního okna
-            $('#open-modal-btn').addEventListener('click', () => {
-                 if (summarySection.classList.contains('hidden') || offerSection.querySelectorAll('input[type="checkbox"]:checked').length === 0) {
-                     const messageBox = document.createElement('div');
-                     messageBox.style.cssText = `position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: #fff; border: 2px solid var(--danger-color); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); padding: 20px 30px; z-index: 1001; text-align: center; max-width: 300px;`;
-                     messageBox.innerHTML = `<p style="margin: 0; font-size: 1.1em; font-weight: 600;">Nejprve vyberte alespoň jednu položku.</p><button style="margin-top: 15px; padding: 8px 16px; border: none; background-color: var(--primary-color); color: white; border-radius: 5px; cursor: pointer;" onclick="this.parentNode.remove()">OK</button>`;
-                     document.body.appendChild(messageBox);
-                     setTimeout(() => messageBox.remove(), 3000);
-                     return;
-                 }
-                infoModal.classList.remove('hidden');
-            });
-            
-            // Zavření modálního okna
-            $('.close-modal-btn').addEventListener('click', () => infoModal.classList.add('hidden'));
-            infoModal.addEventListener('click', (e) => {
-                if (e.target === infoModal) {
-                    infoModal.classList.add('hidden');
-                }
-            });
-
-            // Akce v modálním okně
-            $('#generate-offer-pdf-btn').addEventListener('click', () => generateAndDownloadPdf());
-            
-            document.getElementById('package_payment_term_select').value = 'yearly';
-            document.getElementById('gmf_manage_payment_term_select').value = 'yearly';
+    // Změny v rekapitulaci (počet, sleva)
+    summarySection.addEventListener('input', (e) => {
+        if (e.target.matches('.summary-quantity, .summary-discount')) {
             recalculateTotals();
+        }
+    });
+
+    // Odebrání položky z rekapitulace
+    summarySection.addEventListener('click', (e) => {
+        if (e.target.matches('.remove-summary-item')) {
+            const itemId = e.target.closest('.summary-item').dataset.id;
+            const checkbox = $(`#${itemId}`);
+            if (checkbox) {
+                checkbox.checked = false;
+                // Spuštění 'change' eventu pro aktualizaci
+                checkbox.dispatchEvent(new Event('change', {
+                    bubbles: true
+                }));
+                 // Explicitně zavoláme updateSummary po odebrání,
+                 // protože samotný 'change' event na checkboxu, který už je false,
+                 // nemusí stačit k aktualizaci (např. pokud byl jediný zaškrtnutý).
+                 updateSummary();
+            }
+        }
+    });
+
+
+    // --- Helper funkce pro zobrazení vlastního alertu ---
+    function showCustomAlert(message) {
+        // Remove existing alert if any
+         const existingAlert = document.querySelector('.custom-alert-messagebox');
+         if (existingAlert) {
+             existingAlert.remove();
+         }
+
+        const messageBox = document.createElement('div');
+         messageBox.className = 'custom-alert-messagebox'; // Add class for easier removal
+        messageBox.style.cssText = `position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: #fff; border: 2px solid var(--danger-color); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); padding: 20px 30px; z-index: 1001; text-align: center; max-width: 300px;`;
+        messageBox.innerHTML = `<p style="margin: 0; font-size: 1.1em; font-weight: 600;">${message}</p><button style="margin-top: 15px; padding: 8px 16px; border: none; background-color: var(--primary-color); color: white; border-radius: 5px; cursor: pointer;" onclick="this.parentNode.remove()">OK</button>`;
+        document.body.appendChild(messageBox);
+        // Automaticky odstraní hlášku po 4 sekundách
+        // setTimeout(() => {
+        //     if (document.body.contains(messageBox)) {
+        //         document.body.removeChild(messageBox);
+        //     }
+        // }, 4000);
+    }
+
+
+    // ===================================================================
+    // --- ZAČÁTEK NOVÉ SESTAVOVACÍ LOGIKY PRO PDF ---
+    // ===================================================================
+
+    // --- Databáze popisů a URL ---
+    const logoUrl = 'https://iili.io/KnfRVlp.png'; // Nahraďte skutečnou URL loga
+    const logoGMB = 'https://iili.io/Kr0L89p.png'; // Nahraďte skutečnou URL loga GMB
+    const logoSV = 'https://iili.io/Kr0LSAN.png'; // Nahraďte skutečnou URL loga SV
+    const logoAds = 'https://iili.io/Kr0LUNI.png'; // Nahraďte skutečnou URL loga Ads
+
+    const serviceDescriptions = {
+        'package_mini': 'Balíček MINI je náš základní program pro správu vašeho firemního profilu. Zahrnuje optimalizaci profilu, měsíční přidávání 1 novinky a 5 produktů. Dále obsahuje vytvoření Google Street View prohlídky (2-10 kroků) a 3 klasické fotografie.',
+        'package_basic': 'Balíček BASIC rozšiřuje vaši online přítomnost. Zahrnuje kompletní optimalizaci, 4 novinky a 20 produktů měsíčně. Součástí je rozšířená Google Street View prohlídka (11-30 kroků), 10 klasických fotografií, 6 ks 360° fotografií z dronu (GSV AIR) a 2 krátká videa.',
+        'package_professional': 'Balíček PROFESSIONAL je naše komplexní řešení. Získáte plnou optimalizaci a správu profilu s 6 novinkami a 40 produkty měsíčně. Balíček obsahuje rozsáhlou Google Street View prohlídku (31-60 kroků), 20 klasických fotografií, 12 ks 360° fotografií z dronu (GSV AIR) a 6 krátkých videí. Toto řešení maximalizuje vaši viditelnost a interakci se zákazníky.',
+        'package_premium': 'Balíček INDIVIDUAL je plně přizpůsoben vašim unikátním potřebám. Rozsah služeb, četnost příspěvků a tvorbu virtuálních prohlídek sestavíme na míru po osobní konzultaci.',
+
+        'gmf_optimize_one': 'Jednorázová optimalizace bez roční správy. Profesionálně nastavíme váš firemní profil na Google, doplníme klíčové informace, kategorie, fotografie a zajistíme, aby váš profil měl co nejlepší startovní pozici pro přilákání zákazníků.',
+        'gmf_optimize_full': 'Kompletní optimalizace firemního profilu při sjednání roční správy. Tato služba je ideální v kombinaci s některým z našich balíčků správy, kdy získáte profesionální nastavení za zvýhodněnou cenu.',
+        'gmf_update': 'Jednorázová úprava firemního profilu. Potřebujete aktualizovat otevírací dobu, změnit adresu, přidat nové fotografie nebo upravit popis služeb? Postaráme se o rychlou a profesionální aktualizaci vašich údajů.',
+
+        'gmf_manage_mini': 'Správa profilu MINI (Roční služba). Zajistíme pravidelnou aktualizaci vašeho profilu, včetně 1 novinky a 5 produktů měsíčně. Udržujeme váš profil aktivní a atraktivní pro zákazníky.',
+        'gmf_manage_basic': 'Správa profilu BASIC (Roční služba). Zahrnuje 4 novinky a 20 produktů měsíčně. Tato služba výrazně zvyšuje vaši interakci s publikem a zlepšuje pozici ve vyhledávání.',
+        'gmf_manage_pro': 'Správa profilu PROFESSIONAL (Roční služba). Naše nejvyšší varianta správy s 6 novinkami a 40 produkty měsíčně. Ideální pro firmy, které chtějí dominovat lokálnímu vyhledávání.',
+        'gmf_manage_premium': 'Správa profilu PREMIUM (Roční služba). Individuální plán správy s rozsahem služeb přizpůsobeným na míru vašim cílům.',
+
+        'gsv_table_mini': 'Google Street View - MINI. Vytvoření základní virtuální prohlídky v rozsahu 2-10 kroků (sférických bodů) a dodání 3 klasických fotografií. Ideální pro malé provozovny a kavárny.',
+        'gsv_table_basic': 'Google Street View - BASIC. Rozšířená virtuální prohlídka (11-30 kroků) s 10 klasickými fotografiemi. Perfektní pro restaurace, obchody a menší hotely.',
+        'gsv_table_pro': 'Google Street View - PROFESSIONAL. Velká virtuální prohlídka (31-60 kroků) doplněná o 20 profesionálních fotografií. Určeno pro rozsáhlé provozovny, hotely, showroomy a firemní sídla.',
+        'gsv_table-premium': 'Google Street View - PREMIUM. Plně individuální projekt virtuální prohlídky s neomezeným počtem bodů a fotografií, přizpůsobený specifickým požadavkům klienta.',
+
+        'gsva_table_mini': 'Google Street View AIR - MINI. Základní balíček letecké fotografie a 360° snímků. Získáte 3-5 klasických leteckých fotografií a 2 sférické 360° fotografie z dronu.',
+        'gsva_table_basic': 'Google Street View AIR - BASIC. Pokročilý balíček (6-15 leteckých fotografií, 6 ks 360° foto) a k tomu 2 krátká videa (do 30 sec) sestříhaná pro sociální sítě.',
+        'gsva_table_pro': 'Google Street View AIR - PROFESSIONAL. Komplexní letecká produkce (16-25 foto, 12 ks 360° foto) a 6 krátkých videí (do 30 sec). Maximalizujte dojem z vaší lokace.',
+        'gsva_table-premium': 'Google Street View AIR - PREMIUM. Individuální letecká produkce dle vašich požadavků.',
+
+        'gsv_car_with_gsv': 'GSV CAR / HELMA (včetně GSV). Speciální snímání soukromých areálů, parkovišť nebo cest pomocí technologie vozu Google Street View nebo 360° kamery na helmě. Cena je platná při současném objednání klasické GSV prohlídky interiéru.',
+        'gsv_car_without_gsv': 'GSV CAR / HELMA (bez GSV). Samostatné snímání areálů, cest nebo exteriérů pomocí technologie vozu Google Street View nebo 360° kamery na helmě.',
+
+        'nfc_karta': 'NFC Karta / vizitka. Moderní vizitka, která po přiložení k telefonu okamžitě otevře váš firemní profil, kontakty nebo web. Jedná se o efektivní nástroj pro networking a sdílení recenzí.',
+        'nfc_stojanek': 'NFC Stojánek na stůl. Ideální pro recepce, restaurace nebo pokladny. Zákazník pouhým přiložením telefonu může zanechat recenzi, prohlédnout si menu nebo se připojit na Wi-Fi.',
+        'nfc_stojanek_maly': 'NFC stojánek Malý. Kompaktní verze stojánku pro místa s omezeným prostorem, se stejnou funkčností.',
+        'nfc_plaketa_hranata': 'NFC Plaketa hranatá. Elegantní plaketa na zeď nebo dveře (např. u vstupu), která vyzývá k interakci s vaším Google profilem.',
+        'nfc_plaketa_menu': 'NFC Plaketa menu. Speciální plaketa určená pro restaurace, která po přiložení telefonu zobrazí zákazníkovi vaše digitální menu.',
+        'nfc_plaketa_kulata': 'NFC Plaketa kulatá. Designová kulatá plaketa na stěnu či stůl s NFC čipem.',
+        'nfc_samolepka_bez': 'Google samolepka bez NFC. Klasická samolepka "Najdete nás na Google" nebo "Recenzujte nás na Google" (bez čipu).'
+    };
+
+    /**
+      * Načte informace o klientovi z modálního okna.
+      */
+    function getClientInfo() {
+        return {
+            companyName: $('#company-name').value || 'Vás',
+            contactPerson: $('#contact-person').value || 'neuvedena',
+            email: $('#email').value || 'neuveden',
+            phone: $('#phone').value || 'neuveden',
+            ico: $('#company-id').value || 'neuvedeno'
+        };
+    }
+
+    /**
+      * Načte všechny vybrané položky z rekapitulace.
+      */
+    function getCheckedItemsData() {
+        const items = [];
+        document.querySelectorAll('#summary-section .summary-item').forEach(itemRow => {
+            const name = itemRow.querySelector('.summary-item-name').firstChild.textContent.trim();
+            const quantity = parseInt(itemRow.querySelector('.summary-quantity').value);
+            const paymentType = itemRow.querySelector('.summary-item-payment-type')?.textContent.replace(' platba', '') || 'Jednorázová';
+
+            items.push({
+                id: itemRow.dataset.id, // Důležité: přidáno ID
+                name: name,
+                quantity: quantity,
+                paymentType: paymentType
+            });
         });
-    </script>
+        return items;
+    }
+
+    /**
+     * Vytvoří HTML pro Úvodní list (Strana 1).
+     * @param {Object} clientInfo
+     * @param {string} logoUrl
+     * @param {string} footerText Text pro patičku (např. 'Strana 1')
+     */
+    function createIntroPageHtml(clientInfo, logoUrl, footerText) {
+        // Použijeme třídu pdf-page-container
+        return `
+        <div class="pdf-page-container" id="pdf-page-content">
+            <div style="min-height: 1050px;"> <!-- Obsah stránky (kromě patičky) -->
+                <div class="header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #34a853; padding-bottom: 20px; margin-bottom: 30px;">
+                    <div class="header-title">
+                        <h1 style="color: #34a853; font-size: 28px; margin: 0; font-weight: 700;">Vážený kliente,</h1>
+                    </div>
+                    <div class="header-logo"><img src="${logoUrl}" alt="Logo firmy" style="max-width: 120px; height: auto;"></div>
+                </div>
+
+                <h2 style="font-size: 20px; font-weight: 600; color: #202124; margin-top: 40px;">
+                    Návrh řešení pro ${clientInfo.companyName}
+                </h2>
+
+                <p style="font-size: 13px; line-height: 1.5; color: #555;">
+                    Děkujeme Vám za zájem o naše služby. Ve společnosti VIEW jsme experti na ekosystém Google. Našim zákazníkům poskytujeme komplexní služby, které zajistí jejich viditelnost a přivedou nové klienty.
+                </p>
+
+                <div class="pillars-container">
+                    <div class="pillar-item">
+                        <p><strong class="title">Google Moje Firma a Recenze</strong>
+                            <strong>Zajistíme kompletní správu vašeho profilu</strong> – od založení, přes optimalizaci až po strategický návrh získávání Google recenzí, která buduje důvěru zákazníků.</p>
+                    </div>
+                    <div class="pillar-item">
+                        <p><strong class="title">Virtuální prohlídky Google Street View</strong>
+                            Tvoříme profesionální <strong>360° virtuální prohlídky</strong>, které vtáhnou zákazníky přímo do vašeho prostoru a výrazně zlepší vaši prezentaci.</p>
+                    </div>
+                    <div class="pillar-item">
+                        <p><strong class="title">Reklamní kampaně Google Ads (PPC)</strong>
+                            Plánujeme, spouštíme a optimalizujeme <strong>placené reklamní kampaně</strong>, které efektivně osloví vaše potenciální zákazníky.</p>
+                    </div>
+                    <div class="pillar-item">
+                        <p><strong class="title">Manažerské rozhraní VIEW</strong>
+                            Poskytujeme přístup do unikátní platformy, která rozšiřuje nástroje Google a umožňuje <strong>centralizovanou hromadnou správu</strong> pro sítě poboček.</p>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 16px; font-weight: 600; color: #202124; margin-top: 20px;">S kým můžete spolupracovat?</h3>
+                <p style="font-size: 13px; line-height: 1.5; color: #555; margin-top: 5px;">
+                    Naše cesta ve VIEW začala v roce <strong>2014</strong> ziskem prestižní <strong>certifikace Google Street View</strong>. Tento krok položil základy naší společnosti a rychle nás posunul mezi <strong>lídry v oblasti virtuálních prohlídek</strong> v České republice a na Slovensku.
+                </p>
+                <p style="font-size: 13px; line-height: 1.5; color: #555; margin-top: 10px;">
+                    Jak náš tým rostl, přirozeně jsme rozšiřovali i naše služby. Začali jsme se specializovat na <strong>správu firemních profilů Google Moje Firma</strong>, kde klientům poskytujeme <strong>jednorázové optimalizace</strong> i <strong>kompletní, pravidelnou správu</strong>.
+                </p>
+                <p style="font-size: 13px; line-height: 1.5; color: #555; margin-top: 10px;">
+                    Náš cíl byl vždy jasný: poskytnout <strong>kompletní balíček služeb</strong> pro úspěch na Googlu. Logickým krokem proto bylo rozšíření portfolia o správu <strong>reklamních kampaní Google Ads</strong>. Díky tomu dnes můžeme našim klientům nabídnout skutečně <strong>komplexní řešení</strong> pro jejich digitální marketing.
+                </p>
+
+                <h3 style="font-size: 16px; font-weight: 600; color: #202124; margin-top: 20px;">Jak šel čas</h3>
+                <div class="timeline-grid">
+
+                    <!-- ŘÁDEK 1 -->
+                    <div class="timeline-event">
+                        <div class="timeline-content">
+                            <div class="year">2014</div>
+                            <ul>
+                                <li>Získání licence Google Street View Trusted (Tomáš Gerber) na území CZ.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-event">
+                        <div class="timeline-content">
+                            <div class="year">2015</div>
+                            <ul>
+                                <li>Otevření trhu na Slovensko.</li>
+                                <li><strong>Realizace 100 klientů.</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-event">
+                        <div class="timeline-content">
+                            <div class="year">2016</div>
+                            <ul>
+                                <li>První obchodník.</li>
+                                <li><strong>Realizace 300 klientů.</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-event">
+                        <div class="timeline-content">
+                            <div class="year">2017</div>
+                            <ul>
+                                <li>První mapování ulic (Google Street View).</li>
+                                <li>Naše prohlídky dosáhly <strong>50 mil. náhledů.</strong></li>
+                                <li>První technik v terénu.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-event">
+                        <div class="timeline-content">
+                            <div class="year">2018</div>
+                            <ul>
+                                <li>První prohlídky mimo CZ a SK.</li>
+                                <li>Google Moje Firma a první řešení požadavků.</li>
+                                <li><strong>800 Realizovaných klientů.</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-event">
+                        <div class="timeline-content">
+                            <div class="year">2019</div>
+                            <ul>
+                                <li>Prohlídky dosáhly <strong>100 mil. náhledů.</strong></li>
+                                <li><strong>1 700 Realizovaných klientů.</strong></li>
+                                <li>První správce firemních zápisů GMF.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- ŘÁDEK 2 -->
+                    <div class="timeline-event">
+                        <div class="timeline-content">
+                            <div class="year">2020</div>
+                            <ul>
+                                <li>Prohlídky dosáhly <strong>120 mil. náhledů.</strong></li>
+                                <li><strong>2 000 klientů.</strong></li>
+                                <li>Otevření oddělení supportu GMF.</li>
+                                <li>První klienti ve stálé správě GMF.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-event">
+                        <div class="timeline-content">
+                            <div class="year">2021</div>
+                            <ul>
+                                <li>Otevření maďarského zastoupení.</li>
+                                <li><strong>2 500 klientů.</strong></li>
+                                <li>Prohlídky dosáhly <strong>150 mil. náhledů.</strong></li>
+                                <li><strong>50 mil. náhledů</strong> na bannerech.</li>
+                                <li>Otevření polského zastoupení.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-event">
+                        <div class="timeline-content">
+                            <div class="year">2022</div>
+                            <ul>
+                                <li>Prohlídky dosáhly <strong>200 mil. náhledů.</strong></li>
+                                <li><strong>3 000 klientů.</strong></li>
+                                <li><strong>130 mil. náhledů</strong> na bannerech.</li>
+                                <li>Start vývoje aplikace.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-event">
+                        <div class="timeline-content">
+                            <div class="year">2023</div>
+                            <ul>
+                                <li>Otevření kyperského a srbského zastoupení.</li>
+                                <li>Prohlídky dosáhly <strong>270 mil. náhledů.</strong></li>
+                                <li><strong>3 600 klientů.</strong></li>
+                                <li>Otevření oddělení Google Ads.</li>
+                                <li>Spuštění GSV - Air.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-event">
+                        <div class="timeline-content">
+                            <div class="year">2024</div>
+                            <ul>
+                                <li>Spuštění aplikace pro testování.</li>
+                                <li>Spuštění aplikace mezi klienty.</li>
+                                <li>Cíl získat <strong>4 500 klientů.</strong></li>
+                                <li>Otevření regionálních zástupců.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-event">
+                        <div class="timeline-content">
+                            <div class="year">2027 (Cíle)</div>
+                            <ul>
+                                <li>Otevření v Chorvatsku, Španělsku a Rumunsku.</li>
+                                <li>Dosažení <strong>10 000 klientů.</strong></li>
+                                <li><strong>500 mil. náhledů</strong> na prohlídkách.</li>
+                                <li><strong>750 mil. náhledů</strong> na bannerech.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- Konec obsahu stránky -->
+             <!-- Použijeme třídu pdf-footer -->
+            <div class="pdf-footer">
+                ${footerText}
+            </div>
+        </div>
+        `;
+    }
+
+    /**
+      * Vytvoří HTML pro stránku "Přidaná hodnota" (Strana 2).
+      * @param {string} logoUrl
+      * @param {string} footerText Text pro patičku (např. 'Strana 2')
+      */
+    function createValuePropPageHtml(logoUrl, footerText) {
+        return `
+        <div class="pdf-page-container" id="pdf-page-content">
+             <div style="min-height: 1050px;"> <!-- Obsah stránky (kromě patičky) -->
+                <div class="header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #34a853; padding-bottom: 20px; margin-bottom: 0;">
+                    <div class="header-title">
+                        <h1 style="color: #34a853; font-size: 28px; margin: 0; font-weight: 700;">Přidaná hodnota služeb</h1>
+                    </div>
+                    <div class="header-logo"><img src="${logoUrl}" alt="Logo firmy" style="max-width: 120px; height: auto;"></div>
+                </div>
+
+                <h2 class="stats-main-title">Důležitá data služeb v Google</h2>
+                <p class="stats-main-subtitle">Z reálných průzkumů vyplývají následující procentuální přínosy našich poskytovaných služeb.</p>
+
+                <!-- Sekce Google Moje Firma -->
+                <div class="stats-section" style="--stat-color: #4285F4;">
+                    <h3>Google Moje Firma <img src="${logoGMB}" alt="Google My Business Logo"></h3>
+                    <div class="stats-grid-container">
+
+                        <div class="stat-item">
+                            <div class="stat-circle-container">
+                                <div class="stat-circle" style="--percent: 70;"></div>
+                                <div class="stat-circle-percent">70%</div>
+                            </div>
+                            <div class="stat-content">
+                                <h4 style="color: var(--stat-color);">Návštěvnost</h4>
+                                <p>Podniky v GMF mají o <strong>70 % vyšší šanci</strong> přilákat zákazníky.</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-circle-container">
+                                <div class="stat-circle" style="--percent: 50;"></div>
+                                <div class="stat-circle-percent">50%</div>
+                            </div>
+                            <div class="stat-content">
+                                <h4 style="color: var(--stat-color);">Zvýšení prodejů</h4>
+                                <p>Zákazníci jsou až o <strong>50 % pravděpodobněji</strong> nakloněni k nákupu.</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-circle-container">
+                                <div class="stat-circle" style="--percent: 93;"></div>
+                                <div class="stat-circle-percent">93%</div>
+                            </div>
+                            <div class="stat-content">
+                                <h4 style="color: var(--stat-color);">Využití Maps</h4>
+                                <p><strong>93 % spotřebitelů</strong> používá Google Maps pro lokální vyhledávání.</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-circle-container">
+                                <div class="stat-circle" style="--percent: 64;"></div>
+                                <div class="stat-circle-percent">64%</div>
+                            </div>
+                            <div class="stat-content">
+                                <h4 style="color: var(--stat-color);">Nalezení kontaktů</h4>
+                                <p><strong>64 % spotřebitelů</strong> využilo GMF k nalezení kontaktních údajů.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sekce Google Street View -->
+                <div class="stats-section" style="--stat-color: #34a853;">
+                    <h3>Google Street View <img src="${logoSV}" alt="Street View Trusted Logo"></h3>
+                    <div class="stats-grid-container">
+
+                        <div class="stat-item">
+                            <div class="stat-circle-container">
+                                <div class="stat-circle" style="--percent: 67;"></div>
+                                <div class="stat-circle-percent">67%</div>
+                            </div>
+                            <div class="stat-content">
+                                <h4 style="color: var(--stat-color);">První dojem</h4>
+                                <p>Virtuální prohlídky mají <strong>lepší SEO</strong>. <strong>67 % lidí</strong> očekává VP.</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-circle-container">
+                                <div class="stat-circle" style="--percent: 97;"></div>
+                                <div class="stat-circle-percent">97%</div>
+                            </div>
+                            <div class="stat-content">
+                                <h4 style="color: var(--stat-color);">Konkurenční výhoda</h4>
+                                <p><strong>97 % lidí</strong> vyhledává místní podniky online. VP dává výhodu.</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-circle-container">
+                                <div class="stat-circle" style="--percent: 59;"></div>
+                                <div class="stat-circle-percent">59%</div>
+                            </div>
+                            <div class="stat-content">
+                                <h4 style="color: var(--stat-color);">Návštěva vs. nákup</h4>
+                                <p>Studie ukázaly, že <strong>59 % zákazníků</strong> navštíví podnik ve stejný den.</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-circle-container">
+                                <div class="stat-circle" style="--percent: 18;"></div>
+                                <div class="stat-circle-percent">18%</div>
+                            </div>
+                            <div class="stat-content">
+                                <h4 style="color: var(--stat-color);">Lokální nákupy</h4>
+                                <p>Až <strong>18 % lokálních vyhledávání</strong> vede k nákupu ve stejný den.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sekce Google Ads - VRÁCENO A ZMENŠENO -->
+                <div class="stats-section" style="--stat-color: #f9bc15;">
+                    <h3>Google Ads <img src="${logoAds}" alt="Google Ads Logo"></h3>
+                    <div class="stats-grid-container">
+
+                        <div class="stat-item">
+                            <div class="stat-circle-container">
+                                <div class="stat-circle" style="--percent: 80;"></div>
+                                <div class="stat-circle-percent">80%</div>
+                            </div>
+                            <div class="stat-content">
+                                <h4 style="color: var(--stat-color);">Rozsah využití</h4>
+                                <p><strong>80 % globálních podniků</strong> využívá Google Ads pro PPC kampaně.</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-circle-container">
+                                <div class="stat-circle" style="--percent: 43;"></div>
+                                <div class="stat-circle-percent">43%</div>
+                            </div>
+                            <div class="stat-content">
+                                <h4 style="color: var(--stat-color);">Účinnost</h4>
+                                <p>Reklamy přijímají <strong>65 % kliknutí</strong>. <strong>43 % uživatelů</strong> uvedlo, že si produkt zakoupilo.</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-circle-container">
+                                <div class="stat-circle" style="--percent: 62;"></div>
+                                <div class="stat-circle-percent">62%</div>
+                            </div>
+                            <div class="stat-content">
+                                <h4 style="color: var(--stat-color);">CTR a Mobily</h4>
+                                <p>Průměrná proklikovost je <strong>4,6 %</strong>. Téměř <strong>62 % kliknutí</strong> je z mobilů.</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-circle-container">
+                                <div class="stat-circle" style="--percent: 62;"></div>
+                                <div class="stat-circle-percent">62%</div>
+                            </div>
+                            <div class="stat-content">
+                                <h4 style="color: var(--stat-color);">Podíl na trhu</h4>
+                                <p>Google Ads má <strong>61,73 % podíl</strong> na trhu s PPC reklamou.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+
+            </div> <!-- Konec obsahu stránky -->
+             <!-- Použijeme třídu pdf-footer -->
+            <div class="pdf-footer">
+                ${footerText}
+            </div>
+        </div>
+        `;
+    }
+
+    /**
+     * Vytvoří HTML pro stránku "Rozsah služeb" (Strana 4).
+     * @param {Array<Object>} checkedItems
+     * @param {string} logoUrl
+     * @param {string} footerText Text pro patičku (např. 'Strana 4')
+     */
+    function createScopePageHtml(checkedItems, logoUrl, footerText) {
+        let itemsHtml = '';
+        if (checkedItems.length > 0) {
+            itemsHtml = checkedItems.map(item => {
+                const description = serviceDescriptions[item.id] || 'Popis pro tuto službu bude doplněn.';
+                return `
+                <div class="scope-item">
+                    <h4>${item.name}</h4>
+                    <p>${description}</p>
+                    <span class="scope-details">Počet: ${item.quantity} ks | Typ platby: ${item.paymentType}</span>
+                </div>
+                `
+            }).join('');
+        } else {
+            itemsHtml = '<p style="font-size: 15px; line-height: 1.6; color: #555;">Nebyly vybrány žádné konkrétní služby.</p>';
+        }
+
+        return `
+        <div class="pdf-page-container" id="pdf-page-content">
+             <div style="min-height: 1050px;"> <!-- Obsah stránky (kromě patičky) -->
+                <div class="header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #34a853; padding-bottom: 20px; margin-bottom: 30px;">
+                    <div class="header-title">
+                        <h1 style="color: #34a853; font-size: 28px; margin: 0; font-weight: 700;">Detailní rozsah služeb</h1>
+                    </div>
+                    <div class="header-logo"><img src="${logoUrl}" alt="Logo firmy" style="max-width: 120px; height: auto;"></div>
+                </div>
+
+                <p style="font-size: 14px; line-height: 1.6; color: #555; margin-bottom: 25px;">
+                    Níže naleznete podrobný popis a přínosy Vámi vybraných služeb, které tvoří Váš individuální návrh řešení.
+                </p>
+
+                <div class="scope-list-container">
+                    ${itemsHtml}
+                </div>
+             </div> <!-- Konec obsahu stránky -->
+             <!-- Použijeme třídu pdf-footer -->
+            <div class="pdf-footer">
+                ${footerText}
+            </div>
+        </div>
+        `;
+    }
+
+    /**
+     * Vytvoří HTML pro stránku "Reference a Kontakty" (Strana 5).
+     * @param {string} logoUrl
+     * @param {string} footerText Text pro patičku (např. 'Strana 5')
+     */
+    function createContactPageHtml(logoUrl, footerText) {
+        const clientLogosUrl = 'https://iili.io/Kr18MPV.png'; // Nahraďte URL obrázkem s logy klientů
+
+        return `
+        <div class="pdf-page-container" id="pdf-page-content">
+             <div style="min-height: 1050px;"> <!-- Obsah stránky (kromě patičky) -->
+                <div class="header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #34a853; padding-bottom: 20px; margin-bottom: 30px;">
+                    <div class="header-title">
+                        <h1 style="color: #34a853; font-size: 28px; margin: 0; font-weight: 700;">Reference a Kontakt</h1>
+                    </div>
+                    <div class="header-logo"><img src="${logoUrl}" alt="Logo firmy" style="max-width: 120px; height: auto;"></div>
+                </div>
+
+                <h3 style="font-size: 18px; font-weight: 600; color: #202124; margin-top: 15px; margin-bottom: 15px;">Naše výsledky v číslech</h3>
+                <div class="stats-summary-grid">
+                    <div class="stat-summary-item">
+                        <h4 class="number">5 698+</h4>
+                        <p class="label">Spokojených klientů</p>
+                    </div>
+                    <div class="stat-summary-item">
+                        <h4 class="number">96 344+</h4>
+                        <p class="label">Pořízených fotografií</p>
+                    </div>
+                    <div class="stat-summary-item">
+                        <h4 class="number">307 000 000+</h4>
+                        <p class="label">Zobrazení fotografií</p>
+                    </div>
+                    <div class="stat-summary-item">
+                        <h4 class="number">328 000 000+</h4>
+                        <p class="label">Zobrazení reklamních bannerů</p>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 18px; font-weight: 600; color: #202124; margin-top: 20px;">Významní klienti</h3>
+                <div class="client-logos-container">
+                    <img src="${clientLogosUrl}" alt="Reference" style="max-width: 100%; height: auto; display: block;">
+                </div>
+
+                <div class="closing-text" style="margin-top: 25px; margin-bottom: 30px;"> <!-- Added margin-bottom -->
+                    <h3 style="font-size: 18px; font-weight: 600; color: #202124; margin-top: 20px;">Těšíme se na spolupráci</h3>
+                    <p style="font-size: 14px; line-height: 1.6; color: #555; margin-top: 10px;">
+                        V případě jakýchkoliv dotazů k této nabídce nebo pokud si přejete provést jakékoliv úpravy, neváhejte nás prosím kontaktovat. Jsme připraveni vše doladit k Vaší maximální spokojenosti.
+                    </p>
+                    <p style="font-size: 14px; line-height: 1.6; color: #555; margin-top: 10px;">
+                        Výběr partnera pro správu Vaší digitální přítomnosti je důležité rozhodnutí. Ve společnosti VIEW Vám nabízíme nejen služby popsané výše, ale především naše dlouholeté know-how. Od roku 2014 jsme prošli vývojem od lídrů ve Street View až po experty na celý ekosystém Google, včetně vývoje vlastních technologií.
+                    </p>
+                    <p style="font-size: 14px; line-height: 1.6; color: #555; margin-top: 10px;">
+                        Zvolit si nás znamená mít jednoho silného a zkušeného partnera pro správu firemních profilů, recenzí, placené reklamy i virtuálních prohlídek.
+                    </p>
+                    <p style="font-size: 14px; line-height: 1.6; color: #555; margin-top: 10px; font-weight: 600; color: #202124;">
+                        Těšíme se na možnost zahájit naši spolupráci a aktivně se podílet na Vašem růstu.
+                    </p>
+                </div>
+            </div> <!-- Konec obsahu stránky -->
+             <!-- Použijeme třídu pdf-footer -->
+            <div class="pdf-footer">
+                ${footerText}
+            </div>
+        </div>
+        `;
+    }
+
+    /**
+     * Vytvoří HTML pro samotnou Cenovou nabídku (Strana 3).
+     * @param {Object} clientInfo
+     * @param {string} itemsHtml
+     * @param {string} totalsHtml
+     * @param {string} logoUrl
+     * @param {string} issueDateStr
+     * @param {string} validUntilDateStr
+     * @param {string} footerText Text pro patičku (např. 'Strana 3')
+     */
+    function createQuotePageHtml(clientInfo, itemsHtml, totalsHtml, logoUrl, issueDateStr, validUntilDateStr, footerText) {
+        return `
+        <div class="pdf-page-container" id="pdf-page-content">
+             <div style="min-height: 1050px;"> <!-- Obsah stránky (kromě patičky) -->
+                <div class="header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #34a853; padding-bottom: 20px; margin-bottom: 30px;">
+                    <div class="header-title"><h1>CENOVÁ NABÍDKA</h1></div>
+                    <div class="header-logo"><img src="${logoUrl}" alt="Logo firmy" style="max-width: 120px; height: auto;"></div>
+                </div>
+                <div class="invoice-details" style="font-size: 14px; line-height: 1.6;">
+                    <p style="margin: 5px 0;"><strong>Datum vystavení:</strong> ${issueDateStr}</p>
+                    <p style="margin: 5px 0;"><strong>Platnost nabídky do:</strong> ${validUntilDateStr}</p>
+                </div>
+                <div class="section-block" style="display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 14px; line-height: 1.6;">
+                    <div class="dodavatel">
+                        <h3 style="color: #34a853; font-size: 16px; margin-bottom: 8px; font-weight: 600;">Dodavatel:</h3>
+                        <p style="margin: 0; color: #555;"><strong>STREEWVIEW CZECH s.r.o.</strong><br>Na Folimance 2155/15<br>Praha - Vinohrady, 120 00<br>IČ: 08619671<br>DIČ: CZ08619671</p>
+                    </div>
+                    <div class="zakaznik">
+                        <h3 style="color: #34a853; font-size: 16px; margin-bottom: 8px; font-weight: 600;">Zákazník:</h3>
+                        <p style="margin: 0; color: #555;"><strong>${clientInfo.companyName}</strong><br>
+                        IČ: ${clientInfo.ico}<br>
+                        Kontaktní osoba: ${clientInfo.contactPerson}<br>
+                        Email: ${clientInfo.email}<br>
+                        Telefon: ${clientInfo.phone}</p>
+                    </div>
+                </div>
+                <table class="item-table" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                    <thead style="background-color: #f1f3f4;">
+                        <tr>
+                            <th style="text-align: left; padding: 12px; border-bottom: 1px solid #ebf4f5; font-size: 13px; color: #3c4043; font-weight: 600;">Popis</th>
+                            <th style="text-align: left; padding: 12px; border-bottom: 1px solid #ebf4f5; font-size: 13px; color: #3c4043; font-weight: 600;">Typ platby</th>
+                            <th style="text-align: center; padding: 12px; border-bottom: 1px solid #ebf4f5; font-size: 13px; color: #3c4043; font-weight: 600; width: 50px;">Počet</th>
+                            <th style="text-align: right; padding: 12px; border-bottom: 1px solid #ebf4f5; font-size: 13px; color: #3c4043; font-weight: 600; width: 100px;">Cena před slevou</th>
+                            <th style="text-align: center; padding: 12px; border-bottom: 1px solid #ebf4f5; font-size: 13px; color: #3c4043; font-weight: 600; width: 60px;">Sleva (%)</th>
+                            <th style="text-align: right; padding: 12px; border-bottom: 1px solid #ebf4f5; font-size: 13px; color: #3c4043; font-weight: 600; width: 110px;">Cena po slevě</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoice-items">${itemsHtml}</tbody>
+                </table>
+                <div class="total-summary" style="margin-top: 30px; margin-bottom: 30px;"> <!-- Added margin-bottom -->
+                    <table style="width: 60%; margin-left: auto; border-collapse: collapse;">
+                        <tbody id="pdf-totals">${totalsHtml}</tbody>
+                    </table>
+                </div>
+             </div> <!-- Konec obsahu stránky -->
+             <!-- Použijeme třídu pdf-footer -->
+            <div class="pdf-footer">
+                ${footerText}
+            </div>
+        </div>
+        `;
+    }
+
+
+    // --- PŮVODNÍ FUNKCE POTŘEBNÉ PRO STRANU 3 ---
+
+    /**
+      * Generuje HTML řádky pro tabulku položek v PDF.
+      */
+    function generatePdfItemsHtml() {
+        let html = '';
+        const mainPaymentTerm = document.getElementById('package_payment_term_select').value;
+        const gmfManagePaymentTerm = document.getElementById('gmf_manage_payment_term_select').value;
+
+        document.querySelectorAll('#summary-section .summary-item').forEach(itemRow => {
+            const name = itemRow.querySelector('.summary-item-name').firstChild.textContent.trim();
+            const paymentType = itemRow.querySelector('.summary-item-payment-type')?.textContent.replace(' platba', '') || 'Jednorázová';
+            const quantity = parseInt(itemRow.querySelector('.summary-quantity').value);
+            const discount = parseFloat(itemRow.querySelector('.summary-discount').value); // Manuální sleva %
+            const finalPriceText = itemRow.querySelector('.price-discounted').textContent;
+             // Handle potential non-numeric values like "individuální"
+             const finalPrice = finalPriceText.toLowerCase().includes('individu') ? 0 : parseFloat(finalPriceText.replace(/[^\d,-]/g, '').replace(',', '.'));
+
+
+            let originalUnitPice = parseFloat(itemRow.dataset.price);
+            const itemId = itemRow.dataset.id;
+             let priceBeforeAllDiscountsText = '';
+
+            if (itemId.startsWith('package_')) {
+                originalUnitPice = calculatePackagePrice(itemId, mainPaymentTerm);
+            } else if (itemId.includes('_manage_')) {
+                originalUnitPice = calculateGmfManagePrice(itemId, gmfManagePaymentTerm);
+            } else {
+                 // Check for tier pricing
+                 const tierPrice = itemRow.dataset.priceTier ? parseFloat(itemRow.dataset.priceTier) : null;
+                 if (tierPrice !== null && quantity >= 5) {
+                     // For PDF display, we show the original unit price before tier discount here
+                     // originalUnitPice remains the base price from data-price
+                 }
+            }
+
+
+             const priceBeforeAllDiscounts = originalUnitPice * quantity;
+
+             // Handle display for individual pricing
+             if (originalUnitPice === 0 && (itemId.startsWith('package_') || itemId.includes('_manage_'))) {
+                 priceBeforeAllDiscountsText = 'Individuální';
+             } else {
+                 priceBeforeAllDiscountsText = formatCurrency(priceBeforeAllDiscounts);
+             }
+             const finalPriceDisplay = finalPrice === 0 && priceBeforeAllDiscounts === 0 ? 'Individuální' : formatCurrency(finalPrice);
+
+
+            html += `
+                <tr style="font-size: 13px; border-bottom: 1px solid #ebf4f5;">
+                    <td class="item-name" style="padding: 12px; font-weight: 500; color: #202124;">${name}</td>
+                    <td style="padding: 12px;">${paymentType}</td>
+                     <td style="padding: 12px; text-align: center;">${quantity}</td>
+                     <td style="padding: 12px; text-align: right;">${priceBeforeAllDiscountsText}</td>
+                     <td style="padding: 12px; text-align: center;">${discount}%</td>
+                     <td style="padding: 12px; text-align: right; font-weight: 600;">${finalPriceDisplay}</td>
+                </tr>
+            `;
+        });
+        return html;
+    }
+
+
+    /**
+      * Vypočítá a vloží celkové součty do HTML šablony PDF.
+      * POZNÁMKA: Upraveno pro vložení do tbody elementu.
+      */
+    function calculateAndRenderPdfTotals(totalsBody) {
+        if (!totalsBody) return;
+
+        const totalDiscount = parseFloat($('#total-discount-amount').textContent.replace(/[^\d,-]/g, '').replace(',', '.'));
+        const recurringTotal = parseFloat($('#total-recurring-price').textContent.replace(/[^\d,-]/g, '').replace(',', '.'));
+        const onetimeTotal = parseFloat($('#total-onetime-price').textContent.replace(/[^\d,-]/g, '').replace(',', '.'));
+        const subtotal = recurringTotal + onetimeTotal;
+
+        let totalsHtml = `
+            <tr style="font-size: 14px; border-bottom: 1px solid #ebf4f5;"><td class="label" style="padding: 10px; color: #d93025; text-align: right; padding-right: 20px;">Celková sleva:</td><td class="value" style="padding: 10px; font-weight: 600; text-align: right; color: #d93025;">-${formatCurrency(totalDiscount)}</td></tr>
+            <tr style="font-size: 14px; border-bottom: 1px solid #ebf4f5;"><td class="label" style="padding: 10px; color: #555; text-align: right; padding-right: 20px;">Celkem paušální platby:</td><td class="value" style="padding: 10px; font-weight: 600; text-align: right;">${formatCurrency(recurringTotal)}</td></tr>
+            <tr style="font-size: 14px; border-bottom: 1px solid #ebf4f5;"><td class="label" style="padding: 10px; color: #555; text-align: right; padding-right: 20px;">Celkem jednorázové platby:</td><td class="value" style="padding: 10px; font-weight: 600; text-align: right;">${formatCurrency(onetimeTotal)}</td></tr>
+            <tr class="total-row" style="font-weight: 700; font-size: 16px; color: #34a853; border-top: 2px solid #34a853;"><td class="label" style="padding: 15px 10px 10px 10px; text-align: right; padding-right: 20px;">CELKOVÁ ČÁSTKA (bez DPH):</td><td class="value" style="padding: 15px 10px 10px 10px; font-weight: 700; text-align: right;">${formatCurrency(subtotal)}</td></tr>
+        `;
+        totalsBody.innerHTML = totalsHtml;
+    }
+
+    /**
+      * NOVÁ HLAVNÍ FUNKCE PRO GENERATE AND DOWNLOAD PDF
+      * Sestaví vícestránkové PDF
+      */
+    async function generateAndDownloadPdf() {
+        const createBtn = $(`#generate-offer-pdf-btn`);
+        const originalButtonText = createBtn.innerHTML;
+        createBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generuji...'; // Simplified initial message
+        createBtn.disabled = true;
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+            orientation: 'p',
+            unit: 'mm',
+            format: 'a4'
+        });
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+
+        // Sdílené proměnné
+        const clientInfo = getClientInfo();
+        const checkedItems = getCheckedItemsData();
+        const issueDate = new Date();
+        const validUntilDate = new Date();
+        validUntilDate.setDate(issueDate.getDate() + 7);
+        const issueDateStr = issueDate.toLocaleDateString('cs-CZ');
+        const validUntilDateStr = validUntilDate.toLocaleDateString('cs-CZ');
+        const onlyQuote = $('#generate-only-quote').checked;
+
+        // Vytvoření dočasného kontejneru pro renderování
+        const pdfContainer = document.createElement('div');
+        pdfContainer.style.position = 'absolute';
+        pdfContainer.style.left = '-9999px';
+        pdfContainer.style.width = '950px'; // Renderovací šířka
+        document.body.appendChild(pdfContainer);
+
+        // Styly pro vnější wrapper v pdfContainer
+         const renderWrapperStyles = `
+             font-family: sans-serif;
+             color: #3c4043;
+             background-color: #ffffff;
+             width: 100%; /* Take full width of parent (950px) */
+             /* Added overflow: hidden to help contain absolute footer */
+             overflow: hidden;
+         `;
+
+
+        // Helper funkce pro renderování jedné stránky
+        const renderPage = async (htmlContent, pageNumber, totalPages) => {
+            createBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Generuji... (Strana ${pageNumber}/${totalPages})`;
+
+            // Vložíme HTML do wrapperu
+            pdfContainer.innerHTML = `<div style="${renderWrapperStyles}">${htmlContent}</div>`;
+            const contentElement = pdfContainer.querySelector('#pdf-page-content'); // Toto je .pdf-page-container
+            if (!contentElement) {
+                console.error("Chyba: Element #pdf-page-content (.pdf-page-container) nenalezen pro stránku", pageNumber);
+                return;
+            }
+             // Temporarily make overflow visible for html2canvas
+             const originalOverflow = contentElement.style.overflow;
+             contentElement.style.overflow = 'visible';
+             // Ensure min-height is applied before measuring scrollHeight
+             contentElement.style.minHeight = '1123px'; // Ensure base height
+
+
+             // Dáme prohlížeči čas na vykreslení
+             await new Promise(resolve => setTimeout(resolve, 50)); // <-- PAUZA 50ms
+
+
+             // Calculate necessary height, including absolutely positioned footer
+             const scrollHeight = contentElement.scrollHeight;
+             // Explicitně nastavíme výšku PŘED snímáním
+             contentElement.style.height = `${scrollHeight}px`;
+
+
+            const canvas = await html2canvas(contentElement, {
+                scale: 2.0,
+                useCORS: true,
+                allowTaint: true,
+                width: contentElement.offsetWidth, // Použijeme skutečnou šířku elementu
+                height: scrollHeight, // Použijeme vypočtenou scrollHeight
+                windowHeight: scrollHeight // Řekneme html2canvas, jak vysoké "okno" má použít
+            });
+
+             // Vrátíme původní styly
+             contentElement.style.height = ''; // <-- Reset výšky
+             contentElement.style.overflow = originalOverflow;
+             contentElement.style.minHeight = ''; // Remove minHeight after capture
+
+
+            const imgData = canvas.toDataURL('image/jpeg', 0.9);
+            const canvasWidth = canvas.width;
+            const canvasHeight = canvas.height;
+
+            const imgWidthMM = pdfWidth; // Obrázek bude na celou šířku A4
+            const imgHeightMM = (canvasHeight * imgWidthMM) / canvasWidth; // Vypočítáme výšku v mm
+
+            let heightLeft = imgHeightMM;
+            let position = 0;
+            const startPageCount = pdf.internal.getNumberOfPages();
+
+            // Přidáme novou stránku POUZE pokud nejsme na úplně první stránce (kterou jsPDF vytvoří sám)
+            if (pdf.internal.getNumberOfPages() > 0) {
+                 pdf.addPage();
+            }
+
+
+            // Vložení první části nebo celého obrázku
+            pdf.addImage(imgData, 'JPEG', 0, position, imgWidthMM, imgHeightMM);
+            heightLeft -= pdfHeight;
+
+            // Zpracování přetečení obsahu na další stránky PDF
+            while (heightLeft > pdfHeight * 0.05) { // <-- Tolerance 5%
+                position = heightLeft - imgHeightMM; // Výpočet pozice pro další část obrázku
+                pdf.addPage();
+                createBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Generuji... (Přetéká strana ${pageNumber}...)`;
+                pdf.addImage(imgData, 'JPEG', 0, position, imgWidthMM, imgHeightMM);
+                heightLeft -= pdfHeight;
+            }
+            return pdf.internal.getNumberOfPages() - startPageCount;
+
+        };
+
+        try {
+            const itemsHtml = generatePdfItemsHtml();
+            const totalsHtml = (() => {
+                 const totalsContainer = document.createElement('tbody');
+                 calculateAndRenderPdfTotals(totalsContainer);
+                 return totalsContainer.innerHTML;
+             })();
+
+            let pagesHtml;
+            const totalLogicalPages = onlyQuote ? 1 : 5;
+
+            // Logika pro výběr stránek
+            if (onlyQuote) {
+                // Generovat POUZE cenovou nabídku
+                pagesHtml = [
+                    createQuotePageHtml(clientInfo, itemsHtml, totalsHtml, logoUrl, issueDateStr, validUntilDateStr, `Cenová nabídka (1/${totalLogicalPages})`)
+                ];
+            } else {
+                // Generovat kompletní nabídku
+                pagesHtml = [
+                    createIntroPageHtml(clientInfo, logoUrl, 'Strana 1'),
+                    createValuePropPageHtml(logoUrl, 'Strana 2'),
+                    createQuotePageHtml(clientInfo, itemsHtml, totalsHtml, logoUrl, issueDateStr, validUntilDateStr, 'Strana 3'),
+                    createScopePageHtml(checkedItems, logoUrl, 'Strana 4'),
+                    createContactPageHtml(logoUrl, 'Strana 5')
+                ];
+            }
+
+
+             let physicalPagesTotal = 0;
+             // Renderování jednotlivých stránek
+             for (let i = 0; i < pagesHtml.length; i++) {
+                 const logicalPageNum = i + 1;
+                 const pagesAdded = await renderPage(pagesHtml[i], logicalPageNum, totalLogicalPages);
+                 physicalPagesTotal += pagesAdded;
+             }
+
+             // 1. OPRAVA: Odstranění první prázdné stránky, kterou jsPDF automaticky vytvoří.
+             if (pdf.internal.getNumberOfPages() > 1) {
+                 pdf.deletePage(1);
+             }
+
+
+            // Uložení PDF
+            createBtn.innerHTML = '<i class="fas fa-check"></i> Hotovo';
+            const companyName = clientInfo.companyName === 'Vás' ? 'Nespecifikováno' : clientInfo.companyName;
+            const fileName = `Návrh řešení - ${companyName}.pdf`;
+            pdf.save(fileName);
+
+        } catch (error) {
+            console.error('Chyba při generování PDF:', error);
+            showCustomAlert('Při generování PDF došlo k chybě. Zkuste to prosím znovu.');
+        } finally {
+            if (document.body.contains(pdfContainer)) { // Check if container exists before removing
+                 document.body.removeChild(pdfContainer); // Úklid
+            }
+            setTimeout(() => {
+                 createBtn.innerHTML = originalButtonText;
+                 createBtn.disabled = false;
+            }, 2000); // Delay to show "Hotovo"
+        }
+    }
+
+    // --- Obsluha modálního okna ---
+    // Otevření
+    $('#open-modal-btn').addEventListener('click', () => {
+         if (summarySection.classList.contains('hidden') || offerSection.querySelectorAll('input[type="checkbox"]:checked').length === 0) {
+             showCustomAlert('Nejprve vyberte alespoň jednu položku.');
+             return;
+         }
+        infoModal.classList.remove('hidden');
+    });
+
+    // Zavření
+    $('.close-modal-btn').addEventListener('click', () => infoModal.classList.add('hidden'));
+    infoModal.addEventListener('click', (e) => {
+        if (e.target === infoModal) {
+            infoModal.classList.add('hidden');
+        }
+    });
+
+    // Akce v modálním okně
+    $('#generate-offer-pdf-btn').addEventListener('click', () => generateAndDownloadPdf());
+
+    // --- Inicializace ---
+    document.getElementById('package_payment_term_select').value = 'yearly';
+    document.getElementById('gmf_manage_payment_term_select').value = 'yearly';
+     // updateSummary(); // Zavoláme updateSummary při načtení stránky, aby se skryla rekapitulace
+    recalculateTotals(); // Přepočítá ceny v tabulkách při načtení
+});
+</script>
 </body>
 </html>
-
