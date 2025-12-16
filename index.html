@@ -1568,7 +1568,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Vykreslení seznamů
+// Vykreslení seznamů
         const renderList = (items, container) => {
             items.forEach(item => {
                 const values = preservedValues.get(item.id) || {
@@ -1579,9 +1579,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const monthlyPriceAttr = item.monthlyPrice ? `data-price-monthly="${item.monthlyPrice}"` : '';
                 const yearlyPriceAttr = item.yearlyPrice ? `data-price-yearly="${item.yearlyPrice}"` : '';
                 const paymentTypeSpan = item.paymentType ? `<span class="summary-item-payment-type">${item.paymentType} platba</span>` : '';
-                // Disable quantity input for packages
-                 const quantityInputDisabled = (item.id.startsWith('package_') || item.id.includes('_manage_') || item.id.startsWith('gsv_') || item.id.startsWith('gsva_')) ? 'disabled' : '';
-                 const quantityValue = quantityInputDisabled ? 1 : values.quantity; // Force quantity to 1 if disabled
+                
+                // --- OPRAVA ZDE ---
+                // Odstraněna podmínka, která přidávala atribut 'disabled' pro určité ID.
+                // Nyní je pole pro počet vždy aktivní pro všechny služby.
+                const quantityInputDisabled = ''; 
+                const quantityValue = values.quantity || 1; 
+                // ------------------
 
                 const itemHtml = `
                     <div class="summary-item" data-id="${item.id}" data-price="${item.price}" ${priceTierAttr} ${monthlyPriceAttr} ${yearlyPriceAttr}>
@@ -1597,7 +1601,6 @@ document.addEventListener('DOMContentLoaded', () => {
                             <input type="number" class="summary-discount" value="${values.discount}" min="0" max="100"> %
                         </div>
                         <div class="summary-item-price">
-                            <!-- Přidán span pro původní cenu -->
                             <span class="price-original" style="display: none; font-size: 0.9em; text-decoration: line-through;"></span>
                             <span class="price-discounted"></span>
                         </div>
@@ -1606,7 +1609,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 container.innerHTML += itemHtml;
             });
         };
-
 
         renderList(recurringItems, recurringList);
         renderList(onetimeItems, onetimeList);
